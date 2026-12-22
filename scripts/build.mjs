@@ -1,7 +1,11 @@
 // Turns editions/*.json into a static site in dist/. No dependencies.
 // All internal links are relative, so the site works at any address or sub-path.
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 
+// Changes whenever the files change, so browsers never pair a new page with an old stylesheet or icon.
+const stamp = f => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 8);
+const cssV = stamp('src/style.css'), iconV = stamp('src/icon.svg');
 const cfg = JSON.parse(readFileSync('site.config.json', 'utf8'));
 const base = cfg.url.replace(/\/$/, '');
 const editions = readdirSync('editions').filter(f => f.endsWith('.json')).sort()
@@ -30,14 +34,14 @@ const page = ({ title, desc, path, root, body, here }) => `<!doctype html>
 <meta property="og:url" content="${base}/${path}">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${root}feed.xml">
-<link rel="icon" href="${root}assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="${root}assets/style.css">
+<link rel="icon" href="${root}assets/icon.svg?v=${iconV}" type="image/svg+xml">
+<link rel="stylesheet" href="${root}assets/style.css?v=${cssV}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the news</a>
 <header class="top">
 <div class="wrap">
-<a class="name" href="${root}index.html"><img src="${root}assets/icon.svg" alt="" width="28" height="28">${esc(cfg.name)}</a>
+<a class="name" href="${root}index.html"><img src="${root}assets/icon.svg?v=${iconV}" alt="" width="28" height="28">${esc(cfg.name)}</a>
 <nav aria-label="Site"><a href="${root}index.html"${here === 'latest' ? ' aria-current="page"' : ''}>Latest</a><a href="${root}archive/index.html"${here === 'archive' ? ' aria-current="page"' : ''}>All dates</a><a href="${root}feed.xml">RSS</a></nav>
 </div>
 </header>
