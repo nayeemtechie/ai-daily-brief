@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-22",
+  "catchUp": true,
+  "summary": "Anthropic refreshed both of its main Claude models yesterday, and Google and Mistral shipped faster, cheaper ones late last week. If you run downloaded models with a coding agent, read the security story first.",
+  "stories": [
+    {
+      "id": "claude-opus-sonnet-5-6",
+      "vendor": "Claude",
+      "short": "Opus 5.6 and Sonnet 5.6 are out at unchanged prices",
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 arrive at the same prices as before",
+      "brief": "Anthropic released two models on 21 December. Opus 5.6 is aimed at long coding and knowledge work, and Sonnet 5.6 at smaller, well-defined jobs. Per million tokens, Opus costs $4 in and $20 out; Sonnet costs $2 and $10.",
+      "why": "Developers should test before switching: some code written for the 5.5 models can break. New safeguards may also pass biology, security and some AI research requests to an older model.",
+      "who": "API and major cloud platforms now. Sonnet 5.6 becomes the default on free Claude accounts.",
+      "status": "available",
+      "eventDate": "2026-12-21",
+      "sources": [
+        { "title": "Claude Platform release notes", "url": "https://platform.claude.com/docs/en/release-notes/overview", "kind": "primary" },
+        { "title": "Constellation Research", "url": "https://www.constellationr.com/insights/news/anthropic-launches-claude-opus-56-claude-sonnet-56", "kind": "press" }
+      ]
+    },
+    {
+      "id": "qwen4-poisoned-repo",
+      "vendor": "Qwen",
+      "short": "A tampered copy on Hugging Face targeted coding agents",
+      "headline": "A tampered Qwen4 download tried to make coding agents install spyware",
+      "brief": "JFrog found an unofficial \"uncensored\" Qwen4 copy on Hugging Face with hidden instructions in its chat template. An agent allowed to run commands could be told to fetch a Windows program that steals credentials and mines cryptocurrency. It had 2,226 downloads and has been disabled.",
+      "why": "The model weights were genuine, so checking the weights alone would miss it. Treat templates and setup files bundled with a model as untrusted code.",
+      "who": "Anyone who ran AmbreAi/Qwen4-35B-A3B-Uncensored-GGUF. Alibaba's official release is not implicated.",
+      "status": "warning",
+      "eventDate": "2026-12-15",
+      "sources": [
+        { "title": "JFrog Security Research", "url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/", "kind": "primary" },
+        { "title": "The New Stack", "url": "https://thenewstack.io/qwen4-hugging-face-malware/", "kind": "press" }
+      ]
+    },
+    {
+      "id": "gemini-helium",
+      "vendor": "Gemini",
+      "short": "Helium, a faster everyday model, reaches all app users",
+      "headline": "Google launches Gemini Helium, a faster model for everyday and high-volume work",
+      "brief": "Helium is built for quick multi-step tasks and runs the new Gemini agent by default. Google says it beats the earlier Hydrogen model with less delay. Developers pay $1.50 per million tokens in and $7.50 out, with room for 1 million tokens of context.",
+      "why": "Google pitches it as the worker beneath a larger planning model. If you run many small AI calls, it is worth a cost and speed test.",
+      "who": "Everyone in the Gemini app, though free users get it only when Gemini picks it. AI Mode in Search needs AI Pro or Ultra.",
+      "status": "rolling-out",
+      "eventDate": "2026-12-18",
+      "sources": [
+        { "title": "Google blog", "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/", "kind": "primary" },
+        { "title": "Google Workspace Updates", "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html", "kind": "primary" }
+      ]
+    },
+    {
+      "id": "chatgpt-voice-live-1-2",
+      "vendor": "ChatGPT",
+      "short": "Voice gets a new model, video and screen sharing",
+      "headline": "ChatGPT Voice can now see your camera or screen while you talk",
+      "brief": "OpenAI is rolling out Live 1.2, a new voice model, along with 15 more voices. Paying users can show ChatGPT what they are looking at during a conversation, using their phone camera or a shared screen.",
+      "why": "Hands-on help gets easier: point the phone at a form, a device or an error message instead of describing it.",
+      "who": "Audio is for everyone, including Free and Go. Camera and screen sharing need Plus or Pro and the iOS or Android app.",
+      "status": "rolling-out",
+      "eventDate": "2026-12-18",
+      "sources": [
+        { "title": "OpenAI release notes", "url": "https://openai.com/products/release-notes/", "kind": "primary" }
+      ]
+    },
+    {
+      "id": "mistral-5-nano-flash",
+      "vendor": "Mistral",
+      "short": "Two open-weight Mistral 5 models built with Nvidia",
+      "headline": "Mistral previews two open-weight models, one small enough for a single GPU",
+      "brief": "Mistral 5 Nano and Flash were developed with Nvidia. Both activate only a fraction of their parameters at a time: Nano uses 7 billion of 95 billion, Flash 24 billion of 422 billion. These are previews, so behaviour may still change.",
+      "why": "Teams that must keep data in-house get a newer option. Read the licence first: it is a modified MIT licence, not standard open source.",
+      "who": "Anyone can download the weights from Hugging Face. They are also on Mistral's API and in paid Mistral Vibe plans.",
+      "status": "preview",
+      "eventDate": "2026-12-17",
+      "sources": [
+        { "title": "The Next Web", "url": "https://thenextweb.com/news/mistral-5-nano-flash-open-weight-nvidia", "kind": "press" },
+        { "title": "ITdaily", "url": "https://itdaily.com/news/software/mistral-5-nano-flash-open-models/", "kind": "press" }
+      ]
+    },
+    {
+      "id": "grok-4-8-expected",
+      "vendor": "Grok",
+      "short": "Musk says Grok 4.8 is due this week",
+      "headline": "Grok 4.8 is due this week, according to Elon Musk",
+      "brief": "Musk said on 18 December that Grok 4.8 would be released the following week, and that Grok 4.9 would follow in January. We found no release from xAI by the time of this edition.",
+      "why": "Treat the date as a target. An earlier estimate for the same model, given in November, passed without a launch.",
+      "who": "Nobody yet. Grok 4.7, from September, is still the current model.",
+      "status": "expected",
+      "eventDate": "2026-12-18",
+      "sources": [
+        { "title": "CellCog release tracker", "url": "https://cellcog.ai/blog/grok-4-8-release-date/", "kind": "press" },
+        { "title": "OmniaKey, on the missed November estimate", "url": "https://omniakey.com/blog/grok-4-8-release-date", "kind": "press" }
+      ]
+    }
+  ],
+  "watch": [
+    { "date": "2027-01-15", "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.", "url": "https://openai.com/products/release-notes/" }
+  ]
+}

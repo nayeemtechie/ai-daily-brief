@@ -1,0 +1,5 @@
+/feed.xml     https://nayeemtechie.github.io/ai-daily-brief/feed.xml     200!
+/sitemap.xml  https://nayeemtechie.github.io/ai-daily-brief/sitemap.xml  200!
+/404.html     https://nayeemtechie.github.io/ai-daily-brief/404.html     200!
+/:page        https://nayeemtechie.github.io/ai-daily-brief/:page/       200!
+/*            https://nayeemtechie.github.io/ai-daily-brief/:splat       200!
