@@ -2,6 +2,7 @@
 // All internal links are relative, so the site works at any address or sub-path.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
+import { card } from './card.mjs';
 
 // Changes whenever the files change, so browsers never pair a new page with an old stylesheet or icon.
 const stamp = f => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 8);
@@ -19,7 +20,24 @@ const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year:
 const short = d => fmt(d, { day: 'numeric', month: 'short' });
 const STATUS = { available: 'Available now', 'rolling-out': 'Rolling out', preview: 'Preview', expected: 'Expected, not out yet', warning: 'Security warning' };
 
-const page = ({ title, desc, path, root, body, here }) => `<!doctype html>
+// Share images are written as HTML here and turned into PNGs by scripts/share.mjs.
+// The name carries a hash of the content, so a corrected edition gets a fresh image on social sites.
+rmSync('.share', { recursive: true, force: true });
+mkdirSync('.share');
+function shareImage(slug, date, headline, foot) {
+  const { html, hash } = card({ esc, name: cfg.name, date, headline, foot });
+  writeFileSync(`.share/${slug}-${hash}.html`, html);
+  return { file: `${slug}-${hash}.png`, alt: [cfg.name, date, headline].filter(Boolean).join('. ') };
+}
+const siteImage = shareImage('site', '', 'What changed in AI today, and whether it matters to you', 'Claude, ChatGPT, Gemini, Grok and more');
+const images = new Map(editions.map(e => {
+  const [lead, ...rest] = e.stories, others = [...new Set(rest.map(s => s.vendor))].filter(v => v !== lead?.vendor).slice(0, 6);
+  return [e.date, shareImage(e.date, fmt(e.date, { day: 'numeric', month: 'long', year: 'numeric' }),
+    lead?.headline ?? 'A quiet day: nothing major to report',
+    others.length ? `<b>Also in this edition:</b> ${others.map(esc).join(', ')}` : 'What changed, who gets it, why it matters')];
+}));
+
+const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -32,7 +50,12 @@ const page = ({ title, desc, path, root, body, here }) => `<!doctype html>
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${base}/${path}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${base}/share/${image.file}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(image.alt)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${root}feed.xml">
 <link rel="icon" href="${root}assets/icon.svg?v=${iconV}" type="image/svg+xml">
 <link rel="stylesheet" href="${root}assets/style.css?v=${cssV}">
@@ -118,9 +141,9 @@ writeFileSync('dist/.nojekyll', '');
 
 for (const e of editions) {
   mkdirSync('dist/' + e.date);
-  writeFileSync(`dist/${e.date}/index.html`, page({ title: `${long(e.date)} | ${cfg.name}`, desc: e.summary, path: e.date + '/', root: '../', body: edition(e, '../') }));
+  writeFileSync(`dist/${e.date}/index.html`, page({ title: `${long(e.date)} | ${cfg.name}`, desc: e.summary, path: e.date + '/', root: '../', body: edition(e, '../'), image: images.get(e.date) }));
 }
-writeFileSync('dist/index.html', page({ title: `${cfg.name}: ${long(newest.date)}`, desc: newest.summary, path: '', root: '', here: 'latest', body: edition(newest, '') }));
+writeFileSync('dist/index.html', page({ title: `${cfg.name}: ${long(newest.date)}`, desc: newest.summary, path: '', root: '', here: 'latest', body: edition(newest, ''), image: images.get(newest.date) }));
 
 const list = [...editions].reverse();
 writeFileSync('dist/archive/index.html', page({

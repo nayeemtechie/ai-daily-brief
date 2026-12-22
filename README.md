@@ -28,7 +28,13 @@ Do **not** connect the repo to Netlify. Every push would then be a production de
     npm run validate   # check the editions
     npm run build      # check, then build dist/
 
-There is nothing to install beyond Node 20 or later.
+    npm run share      # after a build, draw the share images (needs Chrome and Node 22)
+
+There is nothing to install beyond Node 20 or later, plus Chrome if you want share images locally.
+
+## Share images
+
+Each edition gets a 1200 x 630 image with its lead headline, used when a link is posted. The publish workflow draws it. The design is in `scripts/card.mjs`. If drawing fails, the page still publishes with `src/share-default.png`.
 
 ## What the check rejects
 

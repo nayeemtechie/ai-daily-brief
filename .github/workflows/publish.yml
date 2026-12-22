@@ -19,6 +19,13 @@ jobs:
         with:
           node-version: 22
       - run: npm run build
+      - uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .share-cache
+          key: share-${{ github.run_id }}
+          restore-keys: share-
+      - run: npm run share
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
