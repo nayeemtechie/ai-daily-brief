@@ -100,6 +100,6 @@ dd{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .intro h1 span{display:inline-block}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 3rem}
-.foot .by{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .4rem;color:var(--text)}
+.foot .by{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;color:var(--text)}
 .foot .by b{color:var(--ink);font-weight:600}
-.foot .by a{margin-left:.6rem;font-weight:500}
+.foot .by a{font-weight:500}

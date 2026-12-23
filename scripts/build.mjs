@@ -72,7 +72,7 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 ${body}
 <footer class="foot">
 <div class="wrap"><p>Researched and written by Claude, an AI model made by Anthropic, one of the companies covered here. Follow the source links before you rely on a detail.</p>
-<p class="by">Developed by <b>${esc(cfg.author.name)}</b> <a href="${esc(cfg.author.linkedin)}" rel="author me noopener">Connect on LinkedIn</a></p></div>
+<p class="by"><span>Developed by <b>${esc(cfg.author.name)}</b></span> <a href="${esc(cfg.author.linkedin)}" rel="author me noopener">Connect on LinkedIn</a></p></div>
 </footer>
 </body>
 </html>
