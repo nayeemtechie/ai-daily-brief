@@ -31,9 +31,19 @@ There is nothing to install beyond Node 20 or later, plus Chrome if you want sha
 
 Each edition gets a 1200 x 630 image with its lead headline, used when a link is posted. The publish workflow draws it. The design is in `scripts/card.mjs`. If drawing fails, the page still publishes with `src/share-default.png`.
 
+## Verdicts and deadlines
+
+From 24 December 2026 every story needs a verdict (Act now, Test, Watch or Ignore), an action, and a line for at least one of developers, architects and leaders. The definitions are in `prompts/daily.md`, and `prompts/example/` shows the format.
+
+The Deadlines page is built from the `watch` items in every edition. The site also rebuilds just after midnight in India so passed dates move down.
+
+## Visitor statistics
+
+Off until `goatcounter` in `site.config.json` holds a GoatCounter site code (the `xyz` in xyz.goatcounter.com). It counts visits without cookies.
+
 ## What the check rejects
 
-Missing or non-https sources, future dates, events over 3 days old (7 with `catchUp`), more than 8 stories, over-long text, and stories repeated from the last 14 days without `updateOf`. A story with no primary source gets a warning.
+Missing or non-https sources, future dates, events over 3 days old (7 with `catchUp`), more than 8 stories, over-long text, stories repeated from the last 14 days without `updateOf`, a second story from one company without `exception`, and missing or unknown verdicts. A story with no primary source gets a warning.
 
 ## Phase 2: reels
 

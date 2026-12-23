@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-24",
+  "summary": "FORMAT EXAMPLE, not a published edition. It shows every field, using stories from 22 December.",
+  "stories": [
+    {
+      "id": "claude-opus-sonnet-5-6",
+      "vendor": "Claude",
+      "company": "Anthropic",
+      "short": "Opus 5.6 and Sonnet 5.6 are out at unchanged prices",
+      "headline": "Claude Opus 5.6 and Sonnet 5.6 arrive at the same prices as before",
+      "brief": "Anthropic released two models on 21 December. Opus 5.6 is aimed at long coding and knowledge work, and Sonnet 5.6 at smaller, well-defined jobs. Per million tokens, Opus costs $4 in and $20 out; Sonnet costs $2 and $10.",
+      "why": "Developers should test before switching: some code written for the 5.5 models can break. New safeguards may also pass biology, security and some AI research requests to an older model.",
+      "who": "API and major cloud platforms now. Sonnet 5.6 becomes the default on free Claude accounts.",
+      "status": "available",
+      "verdict": "test",
+      "action": "Try your main prompts and tools on the new version before you switch production traffic.",
+      "breaking": {
+        "text": "Some code written for the 5.5 models can fail after the switch.",
+        "url": "https://platform.claude.com/docs/en/release-notes/overview"
+      },
+      "roles": {
+        "developers": "Run your test suite against the new model names before changing the default.",
+        "architects": "New safeguards may pass some requests to an older model, so do not assume one model answers everything.",
+        "leaders": "Prices are unchanged, so there is no budget decision, only a testing one."
+      },
+      "eventDate": "2026-12-21",
+      "sources": [
+        {
+          "title": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview",
+          "kind": "primary"
+        },
+        {
+          "title": "Constellation Research",
+          "url": "https://www.constellationr.com/insights/news/anthropic-launches-claude-opus-56-claude-sonnet-56",
+          "kind": "press"
+        }
+      ]
+    },
+    {
+      "id": "qwen4-poisoned-repo",
+      "vendor": "Qwen",
+      "company": "Alibaba",
+      "short": "A tampered copy on Hugging Face targeted coding agents",
+      "headline": "A tampered Qwen4 download tried to make coding agents install spyware",
+      "brief": "JFrog found an unofficial \"uncensored\" Qwen4 copy on Hugging Face with hidden instructions in its chat template. An agent allowed to run commands could be told to fetch a Windows program that steals credentials and mines cryptocurrency. It had 2,226 downloads and has been disabled.",
+      "why": "The model weights were genuine, so checking the weights alone would miss it. Treat templates and setup files bundled with a model as untrusted code.",
+      "who": "Anyone who ran AmbreAi/Qwen4-35B-A3B-Uncensored-GGUF. Alibaba's official release is not implicated.",
+      "status": "warning",
+      "verdict": "act",
+      "action": "Check whether anyone downloaded this copy, and remove it.",
+      "roles": {
+        "developers": "Treat chat templates and setup files bundled with a model as untrusted code.",
+        "architects": "Limit which commands an agent can run, whatever model sits behind it."
+      },
+      "eventDate": "2026-12-21",
+      "sources": [
+        {
+          "title": "JFrog Security Research",
+          "url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/",
+          "kind": "primary"
+        },
+        {
+          "title": "The New Stack",
+          "url": "https://thenewstack.io/qwen4-hugging-face-malware/",
+          "kind": "press"
+        }
+      ]
+    }
+  ],
+  "watch": [
+    {
+      "id": "chatgpt-intel-mac-support",
+      "vendor": "ChatGPT",
+      "date": "2027-01-15",
+      "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.",
+      "url": "https://openai.com/products/release-notes/"
+    }
+  ]
+}

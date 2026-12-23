@@ -106,3 +106,28 @@ dd{overflow-wrap:anywhere}
 .foot .by b{color:var(--ink);font-weight:600}
 .foot .by a{font-weight:500}
 @media(max-width:34rem){.name small{display:block;margin:.2rem 0 0;font-size:.875rem}.top nav{gap:1rem}}
+
+/* Verdict: the one line a busy reader needs */
+.verdict{display:flex;gap:.9rem;align-items:baseline;margin-top:1.25rem;max-width:44em;color:var(--ink);font-weight:500}
+.verdict b{flex:none;min-width:5.2rem;text-align:center;font:700 1rem/1 var(--head);padding:.5rem .8rem;border-radius:4px;color:#fff;background:#566779}
+.verdict.act b{background:#b3142f}.verdict.test b{background:#0b57c4}.verdict.watch b{background:#7d4a00}
+.status.breaking{color:var(--stop);background:var(--stop-bg)}
+.breaks{margin:-.2rem 0 1.4rem;max-width:44em}
+.breaks b{color:var(--ink);font-weight:600}
+.story .roles,.lead .roles{display:block;background:none;padding:0;margin:0 0 1.4rem;border-radius:0;border-bottom:1px solid var(--rule)}
+.roles div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1rem;padding:.6rem 0;border-top:1px solid var(--rule)}
+.roles dt{margin:0;line-height:1.55}
+.glance em{display:block;font-style:normal;font-weight:600;color:var(--sky)}
+.more{margin-top:1rem}
+.deadlines{padding-block:2.5rem 4rem}
+.deadlines h2{font-size:1.5rem;letter-spacing:-.02em}
+.deadlines ol{margin:.9rem 0 3rem}
+.deadlines li{display:grid;grid-template-columns:9rem minmax(0,44em);gap:1.5rem;padding:1.1rem 0;border-top:1px solid var(--rule)}
+.deadlines time,.deadlines li b{font-weight:600;color:var(--ink)}
+.deadlines li b{display:block}
+.deadlines li p{display:flex;gap:1.25rem;margin-top:.25rem;font-size:.95rem}
+.past{color:var(--soft)}
+@media(max-width:48rem){
+  .verdict{display:block}.verdict b{display:inline-block;margin-bottom:.5rem}.verdict span{display:block}
+  .roles div,.deadlines li{grid-template-columns:minmax(0,1fr);gap:.1rem}
+}

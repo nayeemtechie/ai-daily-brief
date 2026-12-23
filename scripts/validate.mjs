@@ -5,6 +5,9 @@ import { join } from 'node:path';
 
 const DIR = process.argv[2] ?? 'editions';
 const STATUS = ['available', 'rolling-out', 'preview', 'expected', 'warning'];
+const VERDICT = ['act', 'test', 'watch', 'ignore'];
+const ROLES = ['developers', 'architects', 'leaders'];
+const V2 = '2026-12-24'; // verdicts, role lines, companies and watch ids are required from this edition on
 const DAY = 86400000;
 const errors = [], warnings = [];
 const words = s => s.trim().split(/\s+/).length;
@@ -32,6 +35,7 @@ for (const file of files) {
   if (!Array.isArray(e.stories) || e.stories.length > 8) { err('"stories" must be a list of 0 to 8'); continue; }
   if (!e.stories.length && !e.quiet) err('an edition with no stories must set "quiet": true');
 
+  const v2 = e.date >= V2, companies = new Map();
   const ids = new Set();
   for (const s of e.stories) {
     const bad = m => err(`[${s.id ?? '?'}] ${m}`);
@@ -42,6 +46,24 @@ for (const file of files) {
     if (s.headline?.length > 95) bad('headline is over 95 characters');
     if (s.brief && words(s.brief) > 60) bad(`brief is ${words(s.brief)} words, 60 at most`);
     if (s.why && words(s.why) > 45) bad(`why is ${words(s.why)} words, 45 at most`);
+    if (v2) {
+      if (!VERDICT.includes(s.verdict)) bad(`verdict must be one of ${VERDICT.join(', ')}`);
+      if (!s.action?.trim()) bad('"action" is missing: say what to do, or why nothing is needed');
+      const roles = Object.keys(s.roles ?? {});
+      if (!roles.length) bad(`"roles" needs a line for at least one of ${ROLES.join(', ')}`);
+      if (!s.company?.trim()) bad('"company" is missing');
+      else {
+        const c = s.company.trim().toLowerCase();
+        if (companies.has(c) && !s.exception?.trim()) bad(`second story from ${s.company}; one a day unless "exception" gives the reason`);
+        companies.set(c, true);
+      }
+    }
+    if (s.action && words(s.action) > 25) bad(`action is ${words(s.action)} words, 25 at most`);
+    for (const [r, t] of Object.entries(s.roles ?? {})) {
+      if (!ROLES.includes(r)) bad(`unknown role "${r}"`);
+      if (typeof t !== 'string' || !t.trim() || words(t) > 30) bad(`the line for ${r} must be 1 to 30 words`);
+    }
+    if (s.breaking && (!s.breaking.text || words(s.breaking.text) > 25 || (s.breaking.url && !isHttps(s.breaking.url)))) bad('"breaking" needs text of 25 words at most, and any url must be https');
     if (!STATUS.includes(s.status)) bad(`status must be one of ${STATUS.join(', ')}`);
     if (!isDate(s.eventDate)) bad('"eventDate" must be a real date');
     else {
@@ -60,7 +82,16 @@ for (const file of files) {
       if (p.id === s.id || similar(p.headline, s.headline ?? '') > 0.6) bad(`repeats "${p.headline}" (${p.date}); set "updateOf" if something new happened`);
     }
   }
-  for (const w of e.watch ?? []) if (!isDate(w.date) || !w.text || !isHttps(w.url)) err('each "watch" item needs date, text and an https url');
+  const watchIds = new Set();
+  for (const w of e.watch ?? []) {
+    if (!isDate(w.date) || !w.text || !isHttps(w.url)) err('each "watch" item needs date, text and an https url');
+    if (v2) {
+      if (!/^[a-z0-9-]+$/.test(w.id ?? '') || !w.vendor) err('each "watch" item needs an id and a vendor');
+      if (watchIds.has(w.id)) err(`duplicate watch id "${w.id}"`);
+      watchIds.add(w.id);
+      if (w.date < e.date) err(`watch item "${w.id}" has already passed`);
+    }
+  }
   for (const s of e.stories) past.push({ id: s.id, headline: s.headline ?? '', date: e.date, at });
 }
 

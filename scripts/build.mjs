@@ -19,6 +19,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const fmt = (d, o) => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 const long = d => fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const short = d => fmt(d, { day: 'numeric', month: 'short' });
+const VERDICT = { act: 'Act now', test: 'Test', watch: 'Watch', ignore: 'Ignore' };
+const ROLES = { developers: 'Developers', architects: 'Architects', leaders: 'Leaders' };
+const today = new Date().toLocaleDateString('en-CA', { timeZone: cfg.timeZone });
 const STATUS = { available: 'Available now', 'rolling-out': 'Rolling out', preview: 'Preview', expected: 'Expected, not out yet', warning: 'Security warning' };
 
 // Share images are written as HTML here and turned into PNGs by scripts/share.mjs.
@@ -67,14 +70,15 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 <header class="top">
 <div class="wrap">
 <a class="name" href="${root}index.html"><img src="${root}assets/icon.svg?v=${iconV}" alt="" width="28" height="28"><span>${esc(cfg.name)} <small>${esc(cfg.byline)}</small></span></a>
-<nav aria-label="Site"><a href="${root}index.html"${here === 'latest' ? ' aria-current="page"' : ''}>Latest</a><a href="${root}archive/index.html"${here === 'archive' ? ' aria-current="page"' : ''}>All dates</a><a href="${root}feed.xml">RSS</a></nav>
+<nav aria-label="Site"><a href="${root}index.html"${here === 'latest' ? ' aria-current="page"' : ''}>Latest</a><a href="${root}archive/index.html"${here === 'archive' ? ' aria-current="page"' : ''}>All dates</a><a href="${root}deadlines/index.html"${here === 'deadlines' ? ' aria-current="page"' : ''}>Deadlines</a></nav>
 </div>
 </header>
 ${body}
 <footer class="foot">
-<div class="wrap"><p>Researched and written by Claude, an AI model made by Anthropic, one of the companies covered here. Follow the source links before you rely on a detail.</p>
-<p class="by"><span>Developed by <b>${esc(cfg.author.name)}</b></span> <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">Connect on LinkedIn</a></p></div>
+<div class="wrap"><p>Researched and written by Claude, an AI model made by Anthropic, one of the companies covered here. Follow the source links before you rely on a detail.${cfg.goatcounter ? ' Visits are counted without cookies.' : ''}</p>
+<p class="by"><span>Developed by <b>${esc(cfg.author.name)}</b></span> <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">Connect on LinkedIn</a> <a href="${root}feed.xml">RSS feed</a></p></div>
 </footer>
+${cfg.goatcounter ? `<script data-goatcounter="https://${esc(cfg.goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : ''}
 </body>
 </html>
 `;
@@ -100,15 +104,18 @@ function month(ym, current, root) {
 
 function story(s, i) {
   return `<article class="story${i ? '' : ' lead'}" id="${s.id}">
-<p class="meta"><b>${esc(s.vendor)}</b><span class="status ${s.status}">${STATUS[s.status]}</span><time datetime="${s.eventDate}">${short(s.eventDate)}</time></p>
+<p class="meta"><b>${esc(s.vendor)}</b><span class="status ${s.status}">${STATUS[s.status]}</span>${s.breaking ? '<span class="status breaking">Breaking change</span>' : ''}<time datetime="${s.eventDate}">${short(s.eventDate)}</time></p>
 <h2>${esc(s.headline)}</h2>
 <p class="brief">${esc(s.brief)}</p>
-<dl><div><dt>Why it matters</dt><dd>${esc(s.why)}</dd></div><div><dt>${s.status === 'warning' ? 'Who is affected' : 'Who gets it'}</dt><dd>${esc(s.who)}</dd></div></dl>
+${s.verdict ? `<p class="verdict ${s.verdict}"><b>${VERDICT[s.verdict]}</b><span>${esc(s.action)}</span></p>` : ''}
+<dl class="facts2"><div><dt>Why it matters</dt><dd>${esc(s.why)}</dd></div><div><dt>${s.status === 'warning' ? 'Who is affected' : 'Who gets it'}</dt><dd>${esc(s.who)}</dd></div></dl>
+${s.breaking ? `<p class="breaks"><b>What breaks:</b> ${esc(s.breaking.text)}${s.breaking.url ? ` <a href="${esc(s.breaking.url)}" rel="noopener">Migration guide</a>` : ''}</p>` : ''}
+${s.roles ? `<dl class="roles">${Object.keys(ROLES).filter(r => s.roles[r]).map(r => `<div><dt>${ROLES[r]}</dt><dd>${esc(s.roles[r])}</dd></div>`).join('')}</dl>` : ''}
 <div class="sources"><h3>Sources</h3><ul>${s.sources.map(c => `<li><a href="${esc(c.url)}" rel="noopener">${esc(c.title)}</a>${c.kind === 'press' ? ' <span>Press</span>' : ''}</li>`).join('')}</ul></div>
 </article>`;
 }
 
-const minutes = e => Math.max(1, Math.round([e.summary, ...e.stories.flatMap(s => [s.headline, s.brief, s.why, s.who])].join(' ').split(/\s+/).length / 220));
+const minutes = e => Math.max(1, Math.round([e.summary, ...e.stories.flatMap(s => [s.headline, s.brief, s.why, s.who, s.action, s.breaking?.text, ...Object.values(s.roles ?? {})].filter(Boolean))].join(' ').split(/\s+/).length / 220));
 
 function edition(e, root) {
   const i = editions.indexOf(e), prev = editions[i - 1], next = editions[i + 1];
@@ -120,7 +127,7 @@ function edition(e, root) {
 <p class="facts">${e.stories.length ? `${e.stories.length} ${e.stories.length === 1 ? 'story' : 'stories'}, ${minutes(e)} minute read` : 'Nothing major today'}</p>
 ${prev || next ? `<nav class="turn" aria-label="Other dates">${prev ? `<a rel="prev" href="${root}${prev.date}/index.html">Previous: ${short(prev.date)}</a>` : ''}${next ? `<a rel="next" href="${root}${next.date}/index.html">Next: ${short(next.date)}</a>` : ''}</nav>` : ''}
 </div>
-${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this edition"><ul>${e.stories.map(s => `<li><a href="#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('')}</ul></nav>` : ''}
+${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this edition"><ul>${e.stories.map(s => `<li><a href="#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}${s.verdict ? ` <em>${VERDICT[s.verdict]}</em>` : ''}</span></a></li>`).join('')}</ul></nav>` : ''}
 </div>
 </div>
 <div class="wrap layout">
@@ -128,7 +135,7 @@ ${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this editio
 ${e.stories.map(story).join('\n') || '<p class="quiet">No release or change met the bar for this edition.</p>'}
 </main>
 <aside class="rail">
-${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch.map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" rel="noopener">Source</a></p></li>`).join('')}</ul></section>` : ''}
+${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch.map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" rel="noopener">Source</a></p></li>`).join('')}</ul><p class="more"><a href="${root}deadlines/index.html">See all deadlines</a></p></section>` : ''}
 <section><h2>Browse by date</h2>${month(e.date.slice(0, 7), e.date, root)}<p><a href="${root}archive/index.html">See all dates</a></p></section>
 </aside>
 </div>`;
@@ -137,6 +144,7 @@ ${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
 mkdirSync('dist/archive');
+mkdirSync('dist/deadlines');
 cpSync('src/fonts', 'dist/assets/fonts', { recursive: true });
 cpSync('src/style.css', 'dist/assets/style.css');
 cpSync('src/icon.svg', 'dist/assets/icon.svg');
@@ -155,6 +163,20 @@ writeFileSync('dist/archive/index.html', page({
   body: `<div class="band"><div class="wrap intro"><div><h1>All dates</h1><p class="summary">${esc(cfg.tagline)}</p></div></div></div>
 <main id="main" class="wrap archive"><ol>${list.map(e => `<li><h2><a href="../${e.date}/index.html">${long(e.date)}</a></h2><ul>${e.stories.map(s => `<li><a href="../${e.date}/index.html#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('') || '<li>Nothing major</li>'}</ul></li>`).join('')}</ol></main>`,
 }));
+// Every "Dates to watch" item from every edition. The newest wording and date win.
+const dates = new Map();
+for (const e of editions) for (const w of e.watch ?? []) dates.set(w.id ?? `${w.date} ${w.url}`, { ...w, seen: e.date });
+// Early editions had no ids: drop those entries once a later edition carries the same item with one.
+const withId = new Set([...dates.values()].filter(w => w.id).map(w => `${w.date} ${w.url}`));
+const due = [...dates.values()].filter(w => w.id || !withId.has(`${w.date} ${w.url}`)).sort((a, b) => a.date.localeCompare(b.date));
+const coming = due.filter(w => w.date >= today), passed = due.filter(w => w.date < today).reverse().slice(0, 40);
+const deadline = w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" rel="noopener">Source</a> <a href="../${w.seen}/index.html">Edition of ${short(w.seen)}</a></p></div></li>`;
+writeFileSync('dist/deadlines/index.html', page({
+  title: `AI deadlines: shutdowns, price changes and cut-off dates | ${fullName}`, desc: 'Upcoming AI model shutdowns, price changes and support cut-off dates, collected from every edition.', path: 'deadlines/', root: '../',
+  here: 'deadlines',
+  body: `<div class="band"><div class="wrap intro"><div><h1>Deadlines</h1><p class="summary">Shutdowns, price changes and support cut-offs collected from every edition, soonest first. Check the source before you plan around a date.</p></div></div></div>
+<main id="main" class="wrap deadlines"><h2>Coming up</h2>${coming.length ? `<ol>${coming.map(deadline).join('')}</ol>` : '<p>No upcoming dates right now.</p>'}${passed.length ? `<h2>Passed</h2><ol class="past">${passed.map(deadline).join('')}</ol>` : ''}</main>`,
+}));
 writeFileSync('dist/404.html', page({ title: `No edition here | ${fullName}`, desc: cfg.tagline, path: '404.html', root: base + '/', body: `<main id="main" class="band"><div class="wrap intro"><div><h1>No edition at that address</h1><p class="summary">Pick a day from <a href="${base}/archive/">all dates</a>.</p></div></div></main>` }));
 
 const item = e => `<item><title>${esc(long(e.date))}</title><link>${base}/${e.date}/</link><guid>${base}/${e.date}/</guid><pubDate>${new Date(e.date + 'T01:30Z').toUTCString()}</pubDate><description>${esc(e.summary + ' ' + e.stories.map(s => `${s.vendor}: ${s.headline}`).join('. '))}</description></item>`;
@@ -164,6 +186,6 @@ ${list.slice(0, 30).map(item).join('\n')}
 </channel></rss>
 `);
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
 `);
 console.log(`built ${editions.length} edition(s) into dist/`);
