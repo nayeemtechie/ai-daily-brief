@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-23",
+  "summary": "Paying Claude users have until late on 24 December to use a free limit reset, and lighter usage counting runs to 3 January. Claude can also design printable 3D objects, while OpenAI's newest model is open only to selected companies.",
+  "stories": [
+    {
+      "id": "claude-holiday-usage-2026",
+      "vendor": "Claude",
+      "short": "Use counts half until 3 January, plus a one-time reset",
+      "headline": "Paid Claude plans get half-rate usage until 3 January and one free limit reset",
+      "brief": "Anthropic is counting usage at half the normal rate towards five-hour and weekly limits until 3 January, 4pm Pacific. Subscribers can also clear their current usage once, but that reset expires on 24 December at 11:59pm Pacific. It is under Settings > Usage.",
+      "why": "The reset is lost if you do not use it, or if you move to a smaller plan. Schedule heavy work for this window, and expect limits to fill at the usual speed afterwards.",
+      "who": "Pro, Max, Ultra, Team and seat-based Enterprise, for accounts or organizations created before 21 December, 10am Pacific. The reset also needs a plan or seat started by then. Free plans, the API and some Enterprise plans are excluded.",
+      "status": "available",
+      "eventDate": "2026-12-21",
+      "sources": [
+        { "title": "Claude Help Center", "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion", "kind": "primary" },
+        { "title": "Notebookcheck", "url": "https://www.notebookcheck.net/Anthropic-plays-Santa-with-2x-Claude-usage-and-a-limit-reset-but-there-is-a-catch.1485445.0.html", "kind": "press" }
+      ]
+    },
+    {
+      "id": "claude-3d-builds",
+      "vendor": "Claude",
+      "short": "3D Builds turns a description or photo into a printable part",
+      "headline": "Claude can now design physical objects you can send to a 3D printer",
+      "brief": "3D Builds, a beta feature, creates an object from a description, photo or sketch. A first design reportedly takes several minutes. You can export STL or 3MF files for printing, or STEP files for other design software, though STEP files leave out the feature history.",
+      "why": "Simple brackets and replacement parts no longer need CAD skills. Treat the results as estimates: the built-in stress tests skip joints and impacts, so test anything load-bearing before relying on it.",
+      "who": "Pro, Max and Ultra, in English only. It works best on the web and desktop, and also runs in the iPhone and Android apps. Designs count towards normal usage limits.",
+      "status": "preview",
+      "eventDate": "2026-12-21",
+      "sources": [
+        { "title": "Nacionale", "url": "https://www.nacionale.com/en/articles/what-is-claude-3d-builds-how-to-use-plans-export-stl-3mf-step-opus-5-6", "kind": "press" }
+      ]
+    },
+    {
+      "id": "openai-voyager-gpt-ada",
+      "vendor": "OpenAI",
+      "short": "GPT-Ada goes to selected companies, not ChatGPT users",
+      "headline": "OpenAI limits its new GPT-Ada model to companies it selects",
+      "brief": "OpenAI announced Voyager, a programme giving a small group of companies and research organizations access to a new model, GPT-Ada. AMD, Shopify and Epic Games are among the early names. OpenAI says the model meets its Critical risk threshold for cybersecurity. It gave no price or wider release date.",
+      "why": "Nothing changes in ChatGPT today. Companies with a hard engineering or research problem can register interest, but that does not guarantee a place. OpenAI says many of the capabilities should reach its general models later.",
+      "who": "Approved organizations only, through Codex, the OpenAI API and partner platforms. GitHub Copilot also has a private preview for a limited group of Business and Enterprise customers.",
+      "status": "preview",
+      "eventDate": "2026-12-21",
+      "sources": [
+        { "title": "OpenAI", "url": "https://openai.com/index/voyager/", "kind": "primary" },
+        { "title": "A Digital Boom", "url": "https://adigitalboom.com/news/gpt-ada/", "kind": "press" },
+        { "title": "Releasebot, on the GitHub Copilot preview", "url": "https://releasebot.io/updates/github", "kind": "press" }
+      ]
+    }
+  ],
+  "watch": [
+    { "date": "2026-12-24", "text": "Claude's one-time limit reset expires at 11:59pm Pacific, which is 1:29pm on 25 December in India.", "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion" },
+    { "date": "2027-01-03", "text": "Claude usage returns to normal rates at 4pm Pacific, which is 5:30am on 4 January in India.", "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion" },
+    { "date": "2027-01-15", "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.", "url": "https://openai.com/products/release-notes/" }
+  ]
+}
