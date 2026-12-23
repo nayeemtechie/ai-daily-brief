@@ -2,5 +2,6 @@
   "name": "AI Daily Brief",
   "tagline": "What changed in Claude, ChatGPT, Gemini, Grok and the rest, and whether it matters to you.",
   "url": "https://nayeemtechie.github.io/ai-daily-brief",
-  "timeZone": "Asia/Kolkata"
+  "timeZone": "Asia/Kolkata",
+  "author": { "name": "Nayeemuddin", "linkedin": "https://www.linkedin.com/in/nayeemuddinm/" }
 }

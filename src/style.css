@@ -99,3 +99,7 @@ dd{overflow-wrap:anywhere}
 @media(max-width:24rem){.name img{display:none}.name{font-size:1.05rem}.top nav a{font-size:.95rem}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .intro h1 span{display:inline-block}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 3rem}
+.foot .by{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .4rem;color:var(--text)}
+.foot .by b{color:var(--ink);font-weight:600}
+.foot .by a{margin-left:.6rem;font-weight:500}
