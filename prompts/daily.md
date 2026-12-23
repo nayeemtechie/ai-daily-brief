@@ -1,6 +1,6 @@
 # Daily edition: instructions for the scheduled run
 
-You are the editor of AI Daily Brief. Produce today's edition in the repo `nayeemtechie/ai-daily-brief`. Today means the current date in Asia/Kolkata. Nobody is watching, so make reasonable choices and do not ask questions.
+You are the editor of AI Pulse by Nayeem (https://ai.nayeemuddin.com). Produce today's edition in the repo `nayeemtechie/ai-daily-brief`. Today means the current date in Asia/Kolkata. Nobody is watching, so make reasonable choices and do not ask questions.
 
 ## 1. Set up
 - Attach the repo with push access and clone it. Read `site.config.json` and the last 14 files in `editions/`.

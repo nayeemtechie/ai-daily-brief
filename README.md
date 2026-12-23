@@ -1,23 +1,18 @@
-# AI Daily Brief
+# AI Pulse by Nayeem
 
-A dated page of AI news each day. Claude writes one JSON file, GitHub builds and hosts the site, and Netlify can provide the address. Running cost: $0.
+A dated page of AI news each day. Claude writes one JSON file, GitHub builds and hosts the site. Running cost: $0.
 
-    Claude scheduled task -> editions/YYYY-MM-DD.json -> GitHub Action (check, build) -> GitHub Pages <- Netlify address (optional)
+    Claude scheduled task -> editions/YYYY-MM-DD.json -> GitHub Action (check, build) -> GitHub Pages -> ai.nayeemuddin.com
 
 ## Set up once
 
 1. Create a **public** GitHub repo named `ai-daily-brief` and push this folder to `main`.
 2. In the repo, open Settings > Pages and set Source to **GitHub Actions**.
-3. Open the Actions tab and run **Publish** again if the first run failed before step 2. The site is at https://nayeemtechie.github.io/ai-daily-brief/
+3. Open the Actions tab and run **Publish** again if the first run failed before step 2. The site is at https://ai.nayeemuddin.com/
 
-If you use another repo name or account, change it in `site.config.json`, `netlify-front/_redirects`, `netlify-front/index.html` and `prompts/daily.md`.
+### Address
 
-### Netlify address (optional)
-
-1. In Netlify, add a site by **manual deploy** and drop in the `netlify-front` folder.
-2. Set `url` in `site.config.json` to the new Netlify address and push.
-
-Do **not** connect the repo to Netlify. Every push would then be a production deploy at 15 credits, and the free plan has 300 a month. The front folder is deployed once and forwards visitors to GitHub Pages, so daily editions use no deploy credits. Visits still use some bandwidth and request credits. If those run out the Netlify address stops, but the GitHub Pages address keeps working.
+`ai.nayeemuddin.com` is set in Settings > Pages > Custom domain. At the DNS host (Hostinger), a CNAME record named `ai` points to `nayeemtechie.github.io`. If the site is ever switched off, delete that record too. To change the address, also change `url` in `site.config.json`.
 
 ## Daily run
 

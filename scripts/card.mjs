@@ -11,16 +11,17 @@ const css = `
 body{width:1200px;height:630px;overflow:hidden;background:#0a2540;color:#fff;font:500 30px/1.3 Plex;padding:56px 64px;display:grid;grid-template-rows:auto 1fr auto}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:40px}
 .name{display:flex;align-items:center;gap:20px;font:800 38px/1 Schibsted;letter-spacing:-.02em}
+.name small{font:500 28px/1 Plex;letter-spacing:0;color:#d5e2ee;margin-left:8px}
 .date{color:#8fd3ff}
 h1{align-self:center;font:800 76px/1.06 Schibsted;letter-spacing:-.03em;text-wrap:balance;max-width:1060px}
 h1.mid{font-size:68px}h1.long{font-size:60px}
 footer{border-top:2px solid #2b4967;padding-top:26px;color:#d5e2ee;justify-content:flex-start}
 footer b{color:#fff;font-weight:600}`;
 
-export function card({ esc, name, date, headline, foot }) {
+export function card({ esc, name, byline, date, headline, foot }) {
   const size = headline.length > 78 ? 'long' : headline.length > 52 ? 'mid' : '';
   const html = `<!doctype html><html lang="en"><meta charset="utf-8"><style>${css}</style><body>
-<header><div class="name">${icon}${esc(name)}</div><div class="date">${esc(date)}</div></header>
+<header><div class="name">${icon}<span>${esc(name)} <small>${esc(byline)}</small></span></div><div class="date">${esc(date)}</div></header>
 <h1 class="${size}">${esc(headline)}</h1>
 <footer><p>${foot}</p></footer></body></html>`;
   return { html, hash: createHash('sha256').update(html).digest('hex').slice(0, 10) };

@@ -8,6 +8,7 @@ import { card } from './card.mjs';
 const stamp = f => createHash('sha256').update(readFileSync(f)).digest('hex').slice(0, 8);
 const cssV = stamp('src/style.css'), iconV = stamp('src/icon.svg');
 const cfg = JSON.parse(readFileSync('site.config.json', 'utf8'));
+const fullName = `${cfg.name} ${cfg.byline}`;
 const base = cfg.url.replace(/\/$/, '');
 const editions = readdirSync('editions').filter(f => f.endsWith('.json')).sort()
   .map(f => JSON.parse(readFileSync('editions/' + f, 'utf8')));
@@ -25,9 +26,9 @@ const STATUS = { available: 'Available now', 'rolling-out': 'Rolling out', previ
 rmSync('.share', { recursive: true, force: true });
 mkdirSync('.share');
 function shareImage(slug, date, headline, foot) {
-  const { html, hash } = card({ esc, name: cfg.name, date, headline, foot });
+  const { html, hash } = card({ esc, name: cfg.name, byline: cfg.byline, date, headline, foot });
   writeFileSync(`.share/${slug}-${hash}.html`, html);
-  return { file: `${slug}-${hash}.png`, alt: [cfg.name, date, headline].filter(Boolean).join('. ') };
+  return { file: `${slug}-${hash}.png`, alt: [fullName, date, headline].filter(Boolean).join('. ') };
 }
 const siteImage = shareImage('site', '', 'What changed in AI today, and whether it matters to you', 'Claude, ChatGPT, Gemini, Grok and more');
 const images = new Map(editions.map(e => {
@@ -47,7 +48,7 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 <meta name="author" content="${esc(cfg.author.name)}">
 <link rel="canonical" href="${base}/${path}">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="${esc(cfg.name)}">
+<meta property="og:site_name" content="${esc(fullName)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${base}/${path}">
@@ -57,7 +58,7 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(image.alt)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="alternate" type="application/rss+xml" title="${esc(cfg.name)}" href="${root}feed.xml">
+<link rel="alternate" type="application/rss+xml" title="${esc(fullName)}" href="${root}feed.xml">
 <link rel="icon" href="${root}assets/icon.svg?v=${iconV}" type="image/svg+xml">
 <link rel="stylesheet" href="${root}assets/style.css?v=${cssV}">
 </head>
@@ -65,14 +66,14 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 <a class="skip" href="#main">Skip to the news</a>
 <header class="top">
 <div class="wrap">
-<a class="name" href="${root}index.html"><img src="${root}assets/icon.svg?v=${iconV}" alt="" width="28" height="28">${esc(cfg.name)}</a>
+<a class="name" href="${root}index.html"><img src="${root}assets/icon.svg?v=${iconV}" alt="" width="28" height="28"><span>${esc(cfg.name)} <small>${esc(cfg.byline)}</small></span></a>
 <nav aria-label="Site"><a href="${root}index.html"${here === 'latest' ? ' aria-current="page"' : ''}>Latest</a><a href="${root}archive/index.html"${here === 'archive' ? ' aria-current="page"' : ''}>All dates</a><a href="${root}feed.xml">RSS</a></nav>
 </div>
 </header>
 ${body}
 <footer class="foot">
 <div class="wrap"><p>Researched and written by Claude, an AI model made by Anthropic, one of the companies covered here. Follow the source links before you rely on a detail.</p>
-<p class="by"><span>Developed by <b>${esc(cfg.author.name)}</b></span> <a href="${esc(cfg.author.linkedin)}" rel="author me noopener">Connect on LinkedIn</a></p></div>
+<p class="by"><span>Developed by <b>${esc(cfg.author.name)}</b></span> <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">Connect on LinkedIn</a></p></div>
 </footer>
 </body>
 </html>
@@ -143,22 +144,22 @@ writeFileSync('dist/.nojekyll', '');
 
 for (const e of editions) {
   mkdirSync('dist/' + e.date);
-  writeFileSync(`dist/${e.date}/index.html`, page({ title: `${long(e.date)} | ${cfg.name}`, desc: e.summary, path: e.date + '/', root: '../', body: edition(e, '../'), image: images.get(e.date) }));
+  writeFileSync(`dist/${e.date}/index.html`, page({ title: `${long(e.date)} | ${fullName}`, desc: e.summary, path: e.date + '/', root: '../', body: edition(e, '../'), image: images.get(e.date) }));
 }
-writeFileSync('dist/index.html', page({ title: `${cfg.name}: ${long(newest.date)}`, desc: newest.summary, path: '', root: '', here: 'latest', body: edition(newest, ''), image: images.get(newest.date) }));
+writeFileSync('dist/index.html', page({ title: `${fullName}: ${long(newest.date)}`, desc: newest.summary, path: '', root: '', here: 'latest', body: edition(newest, ''), image: images.get(newest.date) }));
 
 const list = [...editions].reverse();
 writeFileSync('dist/archive/index.html', page({
-  title: `All dates | ${cfg.name}`, desc: cfg.tagline, path: 'archive/', root: '../',
+  title: `All dates | ${fullName}`, desc: cfg.tagline, path: 'archive/', root: '../',
   here: 'archive',
   body: `<div class="band"><div class="wrap intro"><div><h1>All dates</h1><p class="summary">${esc(cfg.tagline)}</p></div></div></div>
 <main id="main" class="wrap archive"><ol>${list.map(e => `<li><h2><a href="../${e.date}/index.html">${long(e.date)}</a></h2><ul>${e.stories.map(s => `<li><a href="../${e.date}/index.html#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('') || '<li>Nothing major</li>'}</ul></li>`).join('')}</ol></main>`,
 }));
-writeFileSync('dist/404.html', page({ title: `No edition here | ${cfg.name}`, desc: cfg.tagline, path: '404.html', root: base + '/', body: `<main id="main" class="band"><div class="wrap intro"><div><h1>No edition at that address</h1><p class="summary">Pick a day from <a href="${base}/archive/">all dates</a>.</p></div></div></main>` }));
+writeFileSync('dist/404.html', page({ title: `No edition here | ${fullName}`, desc: cfg.tagline, path: '404.html', root: base + '/', body: `<main id="main" class="band"><div class="wrap intro"><div><h1>No edition at that address</h1><p class="summary">Pick a day from <a href="${base}/archive/">all dates</a>.</p></div></div></main>` }));
 
 const item = e => `<item><title>${esc(long(e.date))}</title><link>${base}/${e.date}/</link><guid>${base}/${e.date}/</guid><pubDate>${new Date(e.date + 'T01:30Z').toUTCString()}</pubDate><description>${esc(e.summary + ' ' + e.stories.map(s => `${s.vendor}: ${s.headline}`).join('. '))}</description></item>`;
 writeFileSync('dist/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>${esc(cfg.name)}</title><link>${base}/</link><description>${esc(cfg.tagline)}</description><language>en</language>
+<rss version="2.0"><channel><title>${esc(fullName)}</title><link>${base}/</link><description>${esc(cfg.tagline)}</description><language>en</language>
 ${list.slice(0, 30).map(item).join('\n')}
 </channel></rss>
 `);
