@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-24",
+  "summary": "If you host ServiceNow yourself, patch it today: attackers have already used a flaw in its AI Platform. Otherwise it is a quiet day, so use it to check the OpenAI shutdown dates that start on 6 January.",
+  "stories": [
+    {
+      "id": "servicenow-ai-platform-zero-day",
+      "vendor": "ServiceNow",
+      "company": "ServiceNow",
+      "short": "Self-hosted ServiceNow needs an urgent patch",
+      "headline": "Attackers have used a ServiceNow AI Platform flaw; self-hosted copies need a patch",
+      "brief": "The flaw, CVE-2026-138442, lets someone without a login escape the script sandbox and run their own code. ServiceNow reported limited exploitation before its fix. The US cyber agency CISA added it to its list of exploited flaws on 22 December. Nothing in the coverage says AI models or agents were used in the attacks.",
+      "why": "ServiceNow says it has already updated the instances it hosts. Customers and partners who run their own copy stay exposed until they install the patched release.",
+      "who": "Self-hosted customers and partners must act. The coverage we read does not list affected or fixed version numbers, so get those from ServiceNow's advisory.",
+      "status": "warning",
+      "verdict": "act",
+      "action": "If you host ServiceNow yourself, install the patched release now. If ServiceNow hosts it, no patching is described as necessary.",
+      "roles": {
+        "architects": "List every self-hosted instance, including partner-run and test copies, and confirm that each one is on a patched release.",
+        "leaders": "Ask for written confirmation of who hosts your instance and when it was patched. ServiceNow says it contacted customers it identified as affected."
+      },
+      "eventDate": "2026-12-22",
+      "sources": [
+        { "title": "BleepingComputer", "url": "https://www.bleepingcomputer.com/news/security/servicenow-warns-of-ai-platform-zero-day-exploited-in-attacks/", "kind": "press" }
+      ]
+    },
+    {
+      "id": "claude-resumable-messages",
+      "vendor": "Claude",
+      "company": "Anthropic",
+      "short": "Cut-off API responses can now be resumed",
+      "headline": "Claude's API can now pick up a cut-off response where it stopped",
+      "brief": "Resumable Messages, a beta feature, can return a token when a response hits its length limit, times out on the server or pauses mid-turn. Your code sends the token back with the completed blocks, and Claude continues. Separately, Claude Enterprise cost reports can now contain empty values, and November and December totals may rise.",
+      "why": "Long jobs that end early may no longer need a full restart. On the reports, Anthropic says the higher totals are costs shown earlier, not new charges.",
+      "who": "Developers using the Claude API with the beta header. The report changes affect Claude Enterprise organizations. The release note does not list supported models or cloud platforms.",
+      "status": "preview",
+      "verdict": "test",
+      "action": "Try it on one long-running job outside production. Enterprise teams should also download November and December cost reports again.",
+      "roles": {
+        "developers": "Send the resumption-2026-10-08 beta header. If you read Enterprise cost reports, accept null for model, product and context_window.",
+        "leaders": "Compare budgets with freshly downloaded November and December reports, because saved copies may show lower totals."
+      },
+      "eventDate": "2026-12-22",
+      "sources": [
+        { "title": "Claude Platform release notes", "url": "https://platform.claude.com/docs/en/release-notes/overview", "kind": "primary" }
+      ]
+    },
+    {
+      "id": "kimi-k3-2-flash",
+      "vendor": "Kimi",
+      "company": "Moonshot AI",
+      "short": "A low-cost model is in the apps, with the API to follow",
+      "headline": "Moonshot launches Kimi K3.2 Flash, a low-cost model with a 1-million-token context",
+      "brief": "The model accepts text, images and video. Moonshot lists $0.30 per million tokens in and $1.20 out, but the API was not open at launch. Open weights are promised in the coming weeks, with no date or licence given. Moonshot says its K3.1 Pro remains stronger on harder tasks.",
+      "why": "A low token price may not mean a low bill. Artificial Analysis reportedly measured about 277,000 output tokens per task, against a median near 80,000, so compare cost per finished job.",
+      "who": "Kimi's website and apps, Kimi Work and Kimi Code. Regions and other cloud platforms were not stated.",
+      "status": "rolling-out",
+      "verdict": "watch",
+      "action": "Wait for the API and the licence, then compare cost per finished task with the model you use now.",
+      "roles": {
+        "developers": "In Kimi Code, limit which folders it can reach: Moonshot says the model may explore files outside the task.",
+        "architects": "Do not plan self-hosting around it yet, because the weights and the licence are not published."
+      },
+      "eventDate": "2026-12-22",
+      "sources": [
+        { "title": "explainx.ai, on claimed and verified results", "url": "https://explainx.ai/blog/kimi-k3-2-flash-first-flash-model-1m-context-price-benchmarks-claimed-vs-verified-december-2026", "kind": "press" }
+      ]
+    }
+  ],
+  "watch": [
+    { "id": "claude-limit-reset-2026", "vendor": "Claude", "date": "2026-12-24", "text": "Claude's one-time limit reset expires at 11:59pm Pacific, which is 1:29pm on 25 December in India.", "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion" },
+    { "id": "claude-holiday-usage-end", "vendor": "Claude", "date": "2027-01-03", "text": "Claude usage returns to normal rates at 4pm Pacific, which is 5:30am on 4 January in India.", "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion" },
+    { "id": "openai-tts-shutdown", "vendor": "OpenAI", "date": "2027-01-06", "text": "OpenAI shuts down the tts-1, tts-1-hd and gpt-4o-mini-tts speech models in its API. It recommends gpt-realtime-2.1-mini.", "url": "https://developers.openai.com/api/docs/deprecations.md" },
+    { "id": "openai-eu-fast-tier-end", "vendor": "OpenAI", "date": "2027-01-11", "text": "OpenAI ends fast and priority processing for GPT-5.2, GPT-5.4 and GPT-5.4 mini with EU data residency. Use standard processing or the GPT-6.2 family.", "url": "https://developers.openai.com/api/docs/deprecations.md" },
+    { "id": "openai-gpt-4o-4-1-shutdown", "vendor": "OpenAI", "date": "2027-01-14", "text": "OpenAI shuts down GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API, along with fine-tuned versions. It recommends gpt-6-luna.", "url": "https://developers.openai.com/api/docs/deprecations.md" },
+    { "id": "chatgpt-intel-mac-support", "vendor": "ChatGPT", "date": "2027-01-15", "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.", "url": "https://openai.com/products/release-notes/" },
+    { "id": "openai-realtime-audio-shutdown", "vendor": "OpenAI", "date": "2027-01-20", "text": "OpenAI shuts down its older gpt-realtime, gpt-audio and GPT-4o audio models in the API. Replacements are gpt-realtime-2.1, its mini version and gpt-audio-1.5.", "url": "https://developers.openai.com/api/docs/deprecations.md" },
+    { "id": "openai-gpt-image-2-shutdown", "vendor": "OpenAI", "date": "2027-02-10", "text": "OpenAI shuts down gpt-image-2 in its API. It recommends one of the two gpt-image-2.6 models.", "url": "https://developers.openai.com/api/docs/deprecations.md" },
+    { "id": "openai-transcription-shutdown", "vendor": "OpenAI", "date": "2027-02-26", "text": "OpenAI shuts down whisper-1 and the GPT-4o transcription models in its API, plus the audio translations endpoint.", "url": "https://developers.openai.com/api/docs/deprecations.md" }
+  ]
+}
