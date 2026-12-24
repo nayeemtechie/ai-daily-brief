@@ -77,6 +77,8 @@ for (const file of files) {
       if (!['primary', 'press'].includes(c.kind)) bad('source "kind" must be primary or press');
     }
     if (s.sources && !s.sources.some(c => c.kind === 'primary')) warnings.push(`${file}: [${s.id}] has no primary source`);
+    const hosts = new Set((s.sources ?? []).filter(c => isHttps(c.url)).map(c => new URL(c.url).hostname));
+    if (e.date >= '2026-12-25' && s.verdict === 'act' && !s.sources?.some(c => c.kind === 'primary') && hosts.size < 2) bad('an "act" verdict needs the vendor\'s own page or two independent sources');
     if (!s.updateOf) for (const p of past) {
       if (at - p.at > 14 * DAY) continue;
       if (p.id === s.id || similar(p.headline, s.headline ?? '') > 0.6) bad(`repeats "${p.headline}" (${p.date}); set "updateOf" if something new happened`);

@@ -16,7 +16,7 @@ A dated page of AI news each day. Claude writes one JSON file, GitHub builds and
 
 ## Daily run
 
-`prompts/daily.md` is the scheduled task's instructions. It starts in review mode: each edition arrives as a pull request, and merging it publishes the page.
+`prompts/daily.md` is the scheduled task's instructions. It runs in automatic mode: each edition is committed to `main` and goes live once the checks pass. To take one down, revert its commit on GitHub. The last line of that file explains how to go back to approving editions.
 
 ## Commands
 

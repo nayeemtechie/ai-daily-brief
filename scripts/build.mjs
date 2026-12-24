@@ -75,8 +75,8 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 </header>
 ${body}
 <footer class="foot">
-<div class="wrap"><p>Researched and written by Claude, an AI model made by Anthropic, one of the companies covered here. Follow the source links before you rely on a detail.${cfg.goatcounter ? ' Visits are counted without cookies.' : ''}</p>
-<p class="by"><span>Developed by <b>${esc(cfg.author.name)}</b></span> <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">Connect on LinkedIn</a> <a href="${root}feed.xml">RSS feed</a></p></div>
+<div class="wrap"><p>Agentic News by Claude, an AI model made by Anthropic.${cfg.goatcounter ? ' Visits are counted without cookies.' : ''}</p>
+<p class="by"><span>Developed by <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">${esc(cfg.author.name)}</a></span> <a href="${root}feed.xml">RSS feed</a></p></div>
 </footer>
 ${cfg.goatcounter ? `<script data-goatcounter="https://${esc(cfg.goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : ''}
 </body>
@@ -109,9 +109,9 @@ function story(s, i) {
 <p class="brief">${esc(s.brief)}</p>
 ${s.verdict ? `<p class="verdict ${s.verdict}"><b>${VERDICT[s.verdict]}</b><span>${esc(s.action)}</span></p>` : ''}
 <dl class="facts2"><div><dt>Why it matters</dt><dd>${esc(s.why)}</dd></div><div><dt>${s.status === 'warning' ? 'Who is affected' : 'Who gets it'}</dt><dd>${esc(s.who)}</dd></div></dl>
-${s.breaking ? `<p class="breaks"><b>What breaks:</b> ${esc(s.breaking.text)}${s.breaking.url ? ` <a href="${esc(s.breaking.url)}" rel="noopener">Migration guide</a>` : ''}</p>` : ''}
+${s.breaking ? `<p class="breaks"><b>What breaks:</b> ${esc(s.breaking.text)}${s.breaking.url ? ` <a href="${esc(s.breaking.url)}" target="_blank" rel="noopener">Migration guide</a>` : ''}</p>` : ''}
 ${s.roles ? `<dl class="roles">${Object.keys(ROLES).filter(r => s.roles[r]).map(r => `<div><dt>${ROLES[r]}</dt><dd>${esc(s.roles[r])}</dd></div>`).join('')}</dl>` : ''}
-<div class="sources"><h3>Sources</h3><ul>${s.sources.map(c => `<li><a href="${esc(c.url)}" rel="noopener">${esc(c.title)}</a>${c.kind === 'press' ? ' <span>Press</span>' : ''}</li>`).join('')}</ul></div>
+<div class="sources"><h3>Sources</h3><ul>${s.sources.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>${c.kind === 'press' ? ' <span>Press</span>' : ''}</li>`).join('')}</ul></div>
 </article>`;
 }
 
@@ -135,7 +135,7 @@ ${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this editio
 ${e.stories.map(story).join('\n') || '<p class="quiet">No release or change met the bar for this edition.</p>'}
 </main>
 <aside class="rail">
-${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch.map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" rel="noopener">Source</a></p></li>`).join('')}</ul><p class="more"><a href="${root}deadlines/index.html">See all deadlines</a></p></section>` : ''}
+${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch.map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a></p></li>`).join('')}</ul><p class="more"><a href="${root}deadlines/index.html">See all deadlines</a></p></section>` : ''}
 <section><h2>Browse by date</h2>${month(e.date.slice(0, 7), e.date, root)}<p><a href="${root}archive/index.html">See all dates</a></p></section>
 </aside>
 </div>`;
@@ -170,7 +170,7 @@ for (const e of editions) for (const w of e.watch ?? []) dates.set(w.id ?? `${w.
 const withId = new Set([...dates.values()].filter(w => w.id).map(w => `${w.date} ${w.url}`));
 const due = [...dates.values()].filter(w => w.id || !withId.has(`${w.date} ${w.url}`)).sort((a, b) => a.date.localeCompare(b.date));
 const coming = due.filter(w => w.date >= today), passed = due.filter(w => w.date < today).reverse().slice(0, 40);
-const deadline = w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" rel="noopener">Source</a> <a href="../${w.seen}/index.html">Edition of ${short(w.seen)}</a></p></div></li>`;
+const deadline = w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a> <a href="../${w.seen}/index.html">Edition of ${short(w.seen)}</a></p></div></li>`;
 writeFileSync('dist/deadlines/index.html', page({
   title: `AI deadlines: shutdowns, price changes and cut-off dates | ${fullName}`, desc: 'Upcoming AI model shutdowns, price changes and support cut-off dates, collected from every edition.', path: 'deadlines/', root: '../',
   here: 'deadlines',

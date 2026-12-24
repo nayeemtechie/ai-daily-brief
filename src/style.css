@@ -103,7 +103,6 @@ dd{overflow-wrap:anywhere}
 .intro h1 span{display:inline-block}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 3rem}
 .foot .by{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1rem;color:var(--text)}
-.foot .by b{color:var(--ink);font-weight:600}
 .foot .by a{font-weight:500}
 @media(max-width:34rem){.name small{display:block;margin:.2rem 0 0;font-size:.875rem}.top nav{gap:1rem}}
 

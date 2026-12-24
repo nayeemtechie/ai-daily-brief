@@ -64,7 +64,11 @@ Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.js
 - Recheck every number, date and plan name against its source, and every verdict against its definition.
 - Run `npm run build` and fix every error. Never edit the checking script to get past one.
 - Change only today's file in `editions/`.
-- REVIEW MODE (current): push a branch named `claude/edition-<today>` and open a pull request titled "Edition <today>". Do not merge it.
-- Finish with the headlines and their verdicts, the pull request link, and anything you could not verify.
+- AUTOMATIC MODE (current): editions go live without a human check, so do a second pass first. Reread each story as a sceptical editor, open its main source again, and remove any claim, or the whole story, that the source does not support. Publishing fewer stories is better than publishing a wrong one.
+- An `act` verdict needs the vendor's own page or two independent sources.
+- Then commit to `main` with the message "Edition <today>" and push. Push only if the build passes. If `main` has moved, pull and try again; never force-push.
+- If the push to `main` is refused, push the branch `claude/edition-<today>` and open a pull request instead, and say so clearly.
+- After pushing, wait for the Publish run on GitHub and report whether it succeeded. If it failed, say why.
+- Finish with the headlines and their verdicts, the page link, and anything you could not verify.
 
-When review ends, the owner replaces the REVIEW MODE line with: "Commit to `main` and push."
+To go back to approving editions, the owner replaces the AUTOMATIC MODE lines with: "Push a branch named `claude/edition-<today>` and open a pull request titled "Edition <today>". Do not merge it."
