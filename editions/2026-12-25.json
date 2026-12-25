@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-25",
+  "summary": "A quiet holiday edition with nothing urgent. ChatGPT can take meeting notes on Macs, a large open model comes with a licence worth reading, and Amazon can keep more Claude requests inside the EU.",
+  "stories": [
+    {
+      "id": "chatgpt-dot-meeting-notes",
+      "vendor": "ChatGPT",
+      "company": "OpenAI",
+      "short": "ChatGPT can take meeting notes on a Mac",
+      "headline": "ChatGPT's dot can now take meeting notes on a Mac without joining the call",
+      "brief": "OpenAI's dot can transcribe a meeting from the computer's own audio, then produce notes and action items. It does not join as a participant. OpenAI says it works with everyone's permission. The notes are kept in ChatGPT Space.",
+      "why": "Because no bot shows up in the call, other people may not realise they are being transcribed. Getting consent falls to the person running it.",
+      "who": "Eligible ChatGPT Business and Enterprise users worldwide, on the macOS desktop app only. Enterprise admins must switch it on first.",
+      "status": "available",
+      "verdict": "test",
+      "action": "Agree how staff will ask for consent, then try it with a small group on internal meetings.",
+      "roles": {
+        "leaders": "Settle the consent rule and which meetings are off limits before an admin enables it, especially for calls with customers."
+      },
+      "eventDate": "2026-12-22",
+      "sources": [
+        {
+          "title": "OpenAI release notes",
+          "url": "https://openai.com/products/release-notes/",
+          "kind": "primary"
+        }
+      ]
+    },
+    {
+      "id": "glm-5-4-open-weights",
+      "vendor": "GLM",
+      "company": "Z.ai",
+      "short": "A large open model with a stricter licence",
+      "headline": "Z.ai publishes the GLM-5.4 weights, with a security review for large hosting companies",
+      "brief": "GLM-5.4 can now be downloaded from Hugging Face, a month after it reached Z.ai's own apps. The files take about 780 GB. Companies that sell access to the model and have revenue above $1 billion in any 12 months must pass Z.ai's security review first. The earlier GLM-5.3 threshold was $10 billion.",
+      "why": "Open weights do not always mean open terms. Most teams fall outside the review clause, but it could affect which large cloud providers offer the model.",
+      "who": "Anyone with data-centre GPUs can host it. It is also in Z.ai's API at $1.40 per million tokens in and $4.40 out.",
+      "status": "available",
+      "verdict": "watch",
+      "action": "Try the API before planning to host it, and have someone read the licence if you resell model access.",
+      "roles": {
+        "developers": "Thinking cannot be turned off in the API. Z.ai also warns of overly long thinking loops, so set limits on time and output.",
+        "architects": "The files alone need about 780 GB, so self-hosting means a multi-GPU server. Compare that with the API price first."
+      },
+      "eventDate": "2026-12-23",
+      "sources": [
+        {
+          "title": "GLM-5.4 licence on Hugging Face",
+          "url": "https://huggingface.co/zai-org/GLM-5.4/blob/main/LICENSE",
+          "kind": "primary"
+        },
+        {
+          "title": "Z.ai documentation",
+          "url": "https://docs.z.ai/guides/llm/GLM-5.4",
+          "kind": "primary"
+        },
+        {
+          "title": "Flavio Copes",
+          "url": "https://flaviocopes.com/glm-5-4/",
+          "kind": "press"
+        }
+      ]
+    },
+    {
+      "id": "bedrock-claude-fable-eu",
+      "vendor": "Amazon Bedrock",
+      "company": "Amazon",
+      "short": "Claude Fable 5.2 can stay inside the EU",
+      "headline": "Amazon Bedrock can now keep Claude Fable 5.2 requests inside the EU",
+      "brief": "Amazon added EU inference profiles for Claude Fable 5.2 and Claude Mythos 5.2, and says requests sent to them are routed only to EU Regions. Global routing is still offered for work without location rules. To use Fable 5.2, customers must accept a retention setting that keeps inputs and outputs for up to 30 days in Amazon-managed storage.",
+      "why": "Teams that ruled out Fable 5.2 because requests could leave Europe can look at it again. Location is only half the question, because stored data can also get a human review if it is flagged.",
+      "who": "Bedrock customers in Europe. Mythos 5.2 is limited to organizations approved through Anthropic's Cyber and Life Sciences verification programmes.",
+      "status": "available",
+      "verdict": "watch",
+      "action": "If EU data location ruled this model out, review it again, including the retention terms. Otherwise no change is needed.",
+      "roles": {
+        "architects": "Call the eu. profile from a Region in an EU country. Amazon's list also includes London and Zurich, which can process requests that start there."
+      },
+      "eventDate": "2026-12-23",
+      "sources": [
+        {
+          "title": "AWS announcement",
+          "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/claude-fable-mythos-bedrock-eu/",
+          "kind": "primary"
+        },
+        {
+          "title": "Amazon Bedrock model card for Claude Fable 5.2",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5-2.html",
+          "kind": "primary"
+        }
+      ]
+    }
+  ],
+  "watch": [
+    {
+      "id": "claude-limit-reset-2026",
+      "vendor": "Claude",
+      "date": "2026-12-25",
+      "text": "Claude's one-time limit reset expires at 1:29pm in India, which is 11:59pm Pacific on 24 December.",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
+    },
+    {
+      "id": "claude-holiday-usage-end",
+      "vendor": "Claude",
+      "date": "2027-01-03",
+      "text": "Claude usage returns to normal rates at 4pm Pacific, which is 5:30am on 4 January in India.",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
+    },
+    {
+      "id": "openai-tts-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-06",
+      "text": "OpenAI shuts down the tts-1, tts-1-hd and gpt-4o-mini-tts speech models in its API. It recommends gpt-realtime-2.1-mini.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "openai-eu-fast-tier-end",
+      "vendor": "OpenAI",
+      "date": "2027-01-11",
+      "text": "OpenAI ends fast and priority processing for GPT-5.2, GPT-5.4 and GPT-5.4 mini with EU data residency. Use standard processing or the GPT-6.2 family.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "gemini-codemender-cache-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "Google starts charging for cache writes in CodeMender sessions that use Gemini Helium.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes"
+    },
+    {
+      "id": "openai-gpt-4o-4-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-14",
+      "text": "OpenAI shuts down GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API, along with fine-tuned versions. It recommends gpt-6-luna.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "chatgpt-intel-mac-support",
+      "vendor": "ChatGPT",
+      "date": "2027-01-15",
+      "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.",
+      "url": "https://openai.com/products/release-notes/"
+    },
+    {
+      "id": "openai-realtime-audio-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-20",
+      "text": "OpenAI shuts down its older gpt-realtime, gpt-audio and GPT-4o audio models in the API. Replacements are gpt-realtime-2.1, its mini version and gpt-audio-1.5.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "openai-gpt-image-2-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-10",
+      "text": "OpenAI shuts down gpt-image-2 in its API. It recommends one of the two gpt-image-2.6 models.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "openai-transcription-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-26",
+      "text": "OpenAI shuts down whisper-1 and the GPT-4o transcription models in its API, plus the audio translations endpoint.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    }
+  ]
+}
