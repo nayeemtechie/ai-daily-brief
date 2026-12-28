@@ -7,9 +7,16 @@ You are the editor of AI Pulse by Nayeem (https://ai.nayeemuddin.com). Produce t
 - If `editions/<today>.json` already exists, stop. Never overwrite a published edition.
 
 ## 2. Collect (30 web calls at most)
-Look for news from the last 36 hours, or up to 3 days if it was missed earlier.
+Look for news from the last 36 hours, or up to 3 days if it was missed earlier. Security warnings (`status` of `warning`) can be up to 7 days old if they were missed and still need action.
 
-Core, every day. Search for each page, then open it:
+How to use the web calls:
+- Spend 22 at most on collecting. Keep 8 for opening main sources and for the second pass.
+- Open the core pages directly, using the addresses in the scheduled task's prompt.
+- For any other page, do not open a link found inside another page. Search for the story first, then open the address from the search results.
+- If a page is refused, do not try it again or try similar addresses. Search once for the story, or move on. Never wait for someone to approve a page.
+- Check how recent each page is. An old stored copy counts as not read.
+
+Core, every day. Open the addresses in the scheduled task's prompt, and search only for a page that has none:
 - Claude: Claude Platform release notes, Claude app release notes, Anthropic news
 - ChatGPT: OpenAI product release notes, ChatGPT release notes
 - Gemini: Google blog Gemini posts, Gemini app release notes, Gemini API changelog
@@ -68,6 +75,7 @@ Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.js
 - An `act` verdict needs the vendor's own page or two independent sources.
 - Then commit to `main` with the message "Edition <today>" and push. Push only if the build passes. If `main` has moved, pull and try again; never force-push.
 - If the push to `main` is refused, push the branch `claude/edition-<today>` and open a pull request instead, and say so clearly.
+- If two or more of the core pages could not be read, or were old copies, say so in the edition's summary. Name them at the start of the final message and of any notification, so that a quiet edition is not mistaken for a quiet news day.
 - After pushing, wait for the Publish run on GitHub and report whether it succeeded. If it failed, say why.
 - Finish with the headlines and their verdicts, the page link, and anything you could not verify.
 

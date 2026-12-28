@@ -69,7 +69,8 @@ for (const file of files) {
     else {
       const age = (at - Date.parse(s.eventDate)) / DAY;
       if (age < 0) bad('eventDate is after the edition');
-      if (age > maxAge) bad(`eventDate is ${age} days old, ${maxAge} at most`);
+      const limit = s.status === 'warning' ? 7 : maxAge; // security warnings stay useful for longer
+      if (age > limit) bad(`eventDate is ${age} days old, ${limit} at most`);
     }
     if (!s.sources?.length) bad('needs at least one source');
     for (const c of s.sources ?? []) {
