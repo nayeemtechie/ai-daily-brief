@@ -43,7 +43,7 @@ Off until `goatcounter` in `site.config.json` holds a GoatCounter site code (the
 
 ## What the check rejects
 
-Missing or non-https sources, future dates, events over 3 days old (7 with `catchUp`), more than 8 stories, over-long text, stories repeated from the last 14 days without `updateOf`, a second story from one company without `exception`, and missing or unknown verdicts. A story with no primary source gets a warning.
+Missing or non-https sources, future dates, events over 3 days old (7 for `warning` stories or with `catchUp`), more than 8 stories, over-long text, stories repeated from the last 14 days without `updateOf`, a second story from one company without `exception`, and missing or unknown verdicts. A story with no primary source gets a warning.
 
 ## Phase 2: reels
 
