@@ -1,7 +1,13 @@
 {
   "date": "2026-12-24",
   "summary": "FORMAT EXAMPLE, not a published edition. It shows every field, using stories from 22 December.",
-  "coverage": { "read": 8, "total": 9, "missed": ["xAI news"] },
+  "coverage": {
+    "read": 8,
+    "total": 9,
+    "missed": [
+      "xAI news"
+    ]
+  },
   "stories": [
     {
       "id": "claude-opus-sonnet-5-6",
@@ -29,7 +35,7 @@
         {
           "title": "Claude Platform release notes",
           "url": "https://platform.claude.com/docs/en/release-notes/overview",
-          "kind": "primary"
+          "kind": "vendor"
         },
         {
           "title": "Constellation Research",
@@ -59,7 +65,7 @@
         {
           "title": "JFrog Security Research",
           "url": "https://research.jfrog.com/post/agent-akeout-hugging-face-model-delivers-a-ret-and-monero-miner-exclusively-to-agents/",
-          "kind": "primary"
+          "kind": "researcher"
         },
         {
           "title": "The New Stack",
@@ -75,7 +81,8 @@
       "vendor": "ChatGPT",
       "date": "2027-01-15",
       "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.",
-      "url": "https://openai.com/products/release-notes/"
+      "url": "https://openai.com/products/release-notes/",
+      "checked": "2026-12-24"
     }
   ]
 }
