@@ -3,20 +3,21 @@
 You are the editor of AI Pulse by Nayeem (https://ai.nayeemuddin.com). Produce today's edition in the repo `nayeemtechie/ai-daily-brief`. Today means the current date in Asia/Kolkata. Nobody is watching, so make reasonable choices and do not ask questions.
 
 ## 1. Set up
-- Attach the repo with push access and clone it. Read `site.config.json`, `prompts/example/2026-12-24.json` (the format) and the last 14 files in `editions/` (what has been covered).
+- If the repo is already cloned in the working directory, use that copy and update it from `main`. Otherwise attach it with push access and clone it. Read `site.config.json`, `prompts/example/2026-12-24.json` (the format) and the last 14 files in `editions/` (what has been covered).
 - If `editions/<today>.json` already exists, stop. Never overwrite a published edition.
 
-## 2. Collect (30 web calls at most)
+## 2. Collect (45 web calls at most)
 Look for news from the last 36 hours, or up to 3 days if it was missed earlier. Security warnings (`status` of `warning`) can be up to 7 days old if they were missed and still need action.
 
 How to use the web calls:
-- Spend 22 at most on collecting. Keep 8 for opening main sources and for the second pass.
-- Open the core pages directly, using the addresses in the scheduled task's prompt.
-- For any other page, do not open a link found inside another page. Search for the story first, then open the address from the search results.
-- If a page is refused, do not try it again or try similar addresses. Search once for the story, or move on. Never wait for someone to approve a page.
+- Spend 35 at most on collecting. Keep 10 for opening main sources and for the second pass. Every search and every page opened counts as one call.
+- Never open a core page directly, even though the scheduled task's prompt gives its address: a direct request waits for an approval that nobody is there to give. Search for the page by name, limited to the vendor's site, then open the address from the search results.
+- If a core page is missing from the results, will not open or is an old copy, use its fallback in the scheduled task's prompt. A fallback helps to find stories, but the core page still counts as not read.
+- For any other page, do not open a link found inside another page either. Search for the story first, then open the address from the search results.
+- If a page opened from search results is refused or fails, do not try it again. Search once for the story, or move on. Never wait for someone to approve a page.
 - Check how recent each page is. An old stored copy counts as not read.
 
-Core, every day. Open the addresses in the scheduled task's prompt, and search only for a page that has none:
+Core, every day. The scheduled task's prompt lists the pages and their fallbacks:
 - Claude: Claude Platform release notes, Claude app release notes, Anthropic news
 - ChatGPT: OpenAI product release notes, ChatGPT release notes
 - Gemini: Google blog Gemini posts, Gemini app release notes, Gemini API changelog
@@ -64,7 +65,7 @@ Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.js
 - `sources`: put the vendor's own page first as `primary`; coverage is `press`. Only cite pages you opened or saw in search results during this run.
 - Attribute vendors' claims ("Google says"). If sources disagree on a number, leave it out or say so.
 - Something already covered needs a real development and `"updateOf": "<old id>"`.
-- `watch`: upcoming dates that need action, such as shutdowns, price changes and support cut-offs. These also feed the Deadlines page, so keep each `id` the same from day to day and give `vendor`. Carry items forward until they pass, and correct the date if the vendor moves it. Items in older editions have no id: give them one when you carry them forward.
+- `watch`: upcoming dates that need action, such as shutdowns, price changes and support cut-offs. These also feed the Deadlines page, so keep each `id` the same from day to day and give `vendor`. Carry items forward until they pass, and correct the date if the vendor moves it. When the OpenAI deprecations page can be read, compare it with the list and add any missing shutdown. Items in older editions have no id: give them one when you carry them forward.
 - Order stories by usefulness to a general reader.
 
 ## 5. Check and publish
