@@ -37,9 +37,19 @@ From 24 December 2026 every story needs a verdict (Act now, Test, Watch or Ignor
 
 The Deadlines page is built from the `watch` items in every edition. The site also rebuilds just after midnight in India so passed dates move down.
 
+The same dates are published as a calendar feed at `/deadlines.ics`. Calendar apps refresh it on their own schedule. Each event is tied to its `watch` id, so a moved date updates the event.
+
+## Company and verdict pages
+
+Each company and verdict has a page listing its stories, linked from the stories and from All dates. Company pages also show upcoming deadlines. They are built from the editions, so there is nothing to maintain.
+
+## Coverage line
+
+From 30 December 2026 each edition should carry `coverage`, which shows readers how many main release pages were read and which were missed. The check warns when it is absent and fails when it is wrong.
+
 ## Visitor statistics
 
-Off until `goatcounter` in `site.config.json` holds a GoatCounter site code (the `xyz` in xyz.goatcounter.com). It counts visits without cookies.
+Counted by GoatCounter, without cookies, at https://nayeemtech.goatcounter.com. The code is `goatcounter` in `site.config.json`; empty it to switch counting off.
 
 ## What the check rejects
 

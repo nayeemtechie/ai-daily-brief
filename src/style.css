@@ -130,3 +130,17 @@ dd{overflow-wrap:anywhere}
   .verdict{display:block}.verdict b{display:inline-block;margin-bottom:.5rem}.verdict span{display:block}
   .roles div,.deadlines li{grid-template-columns:minmax(0,1fr);gap:.1rem}
 }
+
+/* Coverage line, and the company and verdict pages */
+.coverage{margin-top:.5rem;max-width:40em;font-size:.95rem;line-height:1.5}
+.meta b a,.verdict b a{color:inherit;text-decoration:none}
+.meta b a:hover,.verdict b a:hover{text-decoration:underline}
+.browse{padding-block:1.5rem 2rem;border-bottom:1px solid var(--rule)}
+.browse h2,.deadlines .browse h2{font-size:1.1rem;letter-spacing:-.01em;margin-bottom:.6rem}
+.browse ul{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem}
+.browse li,.deadlines .browse li{display:block;padding:0;border:0}
+.browse a{display:block;padding:.35rem .75rem;border:1px solid var(--rule);border-radius:4px;font-weight:500;text-decoration:none}
+.browse a:hover{background:var(--panel)}
+.browse a[aria-current]{color:var(--ink);border-color:var(--ink)}
+.browse span{color:var(--soft);font-weight:400}
+.topic .browse{border:0;padding-bottom:0}

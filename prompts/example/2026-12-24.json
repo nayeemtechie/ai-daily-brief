@@ -1,6 +1,7 @@
 {
   "date": "2026-12-24",
   "summary": "FORMAT EXAMPLE, not a published edition. It shows every field, using stories from 22 December.",
+  "coverage": { "read": 8, "total": 9, "missed": ["xAI news"] },
   "stories": [
     {
       "id": "claude-opus-sonnet-5-6",

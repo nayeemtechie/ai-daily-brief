@@ -22,6 +22,11 @@ const short = d => fmt(d, { day: 'numeric', month: 'short' });
 const VERDICT = { act: 'Act now', test: 'Test', watch: 'Watch', ignore: 'Ignore' };
 const ROLES = { developers: 'Developers', architects: 'Architects', leaders: 'Leaders' };
 const today = new Date().toLocaleDateString('en-CA', { timeZone: cfg.timeZone });
+// Pages for each company and verdict. Editions before 24 December name no company, and "watch" items never do.
+const companyOf = { Claude: 'Anthropic', ChatGPT: 'OpenAI', OpenAI: 'OpenAI', Gemini: 'Google', Grok: 'xAI', Qwen: 'Alibaba', Mistral: 'Mistral AI' };
+for (const e of editions) for (const s of e.stories) if (s.company) companyOf[s.vendor] = s.company.trim();
+const owner = x => x.company?.trim() || companyOf[x.vendor] || x.vendor;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const STATUS = { available: 'Available now', 'rolling-out': 'Rolling out', preview: 'Preview', expected: 'Expected, not out yet', warning: 'Security warning' };
 
 // Share images are written as HTML here and turned into PNGs by scripts/share.mjs.
@@ -102,12 +107,12 @@ function month(ym, current, root) {
 <thead><tr>${heads.map(([a, b]) => `<th scope="col" abbr="${a}">${b}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-function story(s, i) {
+function story(s, i, root) {
   return `<article class="story${i ? '' : ' lead'}" id="${s.id}">
-<p class="meta"><b>${esc(s.vendor)}</b><span class="status ${s.status}">${STATUS[s.status]}</span>${s.breaking ? '<span class="status breaking">Breaking change</span>' : ''}<time datetime="${s.eventDate}">${short(s.eventDate)}</time></p>
+<p class="meta"><b><a href="${root}company/${slug(owner(s))}/index.html">${esc(s.vendor)}</a></b><span class="status ${s.status}">${STATUS[s.status]}</span>${s.breaking ? '<span class="status breaking">Breaking change</span>' : ''}<time datetime="${s.eventDate}">${short(s.eventDate)}</time></p>
 <h2>${esc(s.headline)}</h2>
 <p class="brief">${esc(s.brief)}</p>
-${s.verdict ? `<p class="verdict ${s.verdict}"><b>${VERDICT[s.verdict]}</b><span>${esc(s.action)}</span></p>` : ''}
+${s.verdict ? `<p class="verdict ${s.verdict}"><b><a href="${root}verdict/${s.verdict}/index.html">${VERDICT[s.verdict]}</a></b><span>${esc(s.action)}</span></p>` : ''}
 <dl class="facts2"><div><dt>Why it matters</dt><dd>${esc(s.why)}</dd></div><div><dt>${s.status === 'warning' ? 'Who is affected' : 'Who gets it'}</dt><dd>${esc(s.who)}</dd></div></dl>
 ${s.breaking ? `<p class="breaks"><b>What breaks:</b> ${esc(s.breaking.text)}${s.breaking.url ? ` <a href="${esc(s.breaking.url)}" target="_blank" rel="noopener">Migration guide</a>` : ''}</p>` : ''}
 ${s.roles ? `<dl class="roles">${Object.keys(ROLES).filter(r => s.roles[r]).map(r => `<div><dt>${ROLES[r]}</dt><dd>${esc(s.roles[r])}</dd></div>`).join('')}</dl>` : ''}
@@ -117,6 +122,9 @@ ${s.roles ? `<dl class="roles">${Object.keys(ROLES).filter(r => s.roles[r]).map(
 
 const minutes = e => Math.max(1, Math.round([e.summary, ...e.stories.flatMap(s => [s.headline, s.brief, s.why, s.who, s.action, s.breaking?.text, ...Object.values(s.roles ?? {})].filter(Boolean))].join(' ').split(/\s+/).length / 220));
 
+const coverage = ({ read, total, missed }) => read === total ? `All ${total} main release pages read`
+  : `${read} of ${total} main release pages read. Not read: ${esc(missed.join(', '))}. There may be news from these that is not here.`;
+
 function edition(e, root) {
   const i = editions.indexOf(e), prev = editions[i - 1], next = editions[i + 1];
   return `<div class="band">
@@ -125,6 +133,7 @@ function edition(e, root) {
 <h1>${fmt(e.date, { weekday: 'long' })}, <span>${fmt(e.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span></h1>
 <p class="summary">${esc(e.summary)}</p>
 <p class="facts">${e.stories.length ? `${e.stories.length} ${e.stories.length === 1 ? 'story' : 'stories'}, ${minutes(e)} minute read` : 'Nothing major today'}</p>
+${e.coverage ? `<p class="coverage">${coverage(e.coverage)}</p>` : ''}
 ${prev || next ? `<nav class="turn" aria-label="Other dates">${prev ? `<a rel="prev" href="${root}${prev.date}/index.html">Previous: ${short(prev.date)}</a>` : ''}${next ? `<a rel="next" href="${root}${next.date}/index.html">Next: ${short(next.date)}</a>` : ''}</nav>` : ''}
 </div>
 ${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this edition"><ul>${e.stories.map(s => `<li><a href="#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}${s.verdict ? ` <em>${VERDICT[s.verdict]}</em>` : ''}</span></a></li>`).join('')}</ul></nav>` : ''}
@@ -132,7 +141,7 @@ ${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this editio
 </div>
 <div class="wrap layout">
 <main id="main">
-${e.stories.map(story).join('\n') || '<p class="quiet">No release or change met the bar for this edition.</p>'}
+${e.stories.map((s, n) => story(s, n, root)).join('\n') || '<p class="quiet">No release or change met the bar for this edition.</p>'}
 </main>
 <aside class="rail">
 ${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch.map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a></p></li>`).join('')}</ul><p class="more"><a href="${root}deadlines/index.html">See all deadlines</a></p></section>` : ''}
@@ -157,11 +166,20 @@ for (const e of editions) {
 writeFileSync('dist/index.html', page({ title: `${fullName}: ${long(newest.date)}`, desc: newest.summary, path: '', root: '', here: 'latest', body: edition(newest, ''), image: images.get(newest.date) }));
 
 const list = [...editions].reverse();
+const all = list.flatMap(e => e.stories.map(s => ({ ...s, date: e.date })));
+const companies = [...new Set(all.map(owner))].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+const verdicts = Object.keys(VERDICT).filter(v => all.some(s => s.verdict === v));
+const count = n => `${n} ${n === 1 ? 'story' : 'stories'}`;
+const browse = (root, here) => {
+  const link = (path, name, n) => `<li><a href="${root}${path}/index.html"${path === here ? ' aria-current="page"' : ''}>${esc(name)} <span>${n}</span></a></li>`;
+  return `<nav class="browse" aria-label="Browse by verdict or company"><h2>By verdict</h2><ul>${verdicts.map(v => link('verdict/' + v, VERDICT[v], all.filter(s => s.verdict === v).length)).join('')}</ul>
+<h2>By company</h2><ul>${companies.map(c => link('company/' + slug(c), c, all.filter(s => owner(s) === c).length)).join('')}</ul></nav>`;
+};
 writeFileSync('dist/archive/index.html', page({
   title: `All dates | ${fullName}`, desc: cfg.tagline, path: 'archive/', root: '../',
   here: 'archive',
   body: `<div class="band"><div class="wrap intro"><div><h1>All dates</h1><p class="summary">${esc(cfg.tagline)}</p></div></div></div>
-<main id="main" class="wrap archive"><ol>${list.map(e => `<li><h2><a href="../${e.date}/index.html">${long(e.date)}</a></h2><ul>${e.stories.map(s => `<li><a href="../${e.date}/index.html#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('') || '<li>Nothing major</li>'}</ul></li>`).join('')}</ol></main>`,
+<main id="main" class="wrap archive">${browse('../')}<ol>${list.map(e => `<li><h2><a href="../${e.date}/index.html">${long(e.date)}</a></h2><ul>${e.stories.map(s => `<li><a href="../${e.date}/index.html#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('') || '<li>Nothing major</li>'}</ul></li>`).join('')}</ol></main>`,
 }));
 // Every "Dates to watch" item from every edition. The newest wording and date win.
 const dates = new Map();
@@ -170,13 +188,49 @@ for (const e of editions) for (const w of e.watch ?? []) dates.set(w.id ?? `${w.
 const withId = new Set([...dates.values()].filter(w => w.id).map(w => `${w.date} ${w.url}`));
 const due = [...dates.values()].filter(w => w.id || !withId.has(`${w.date} ${w.url}`)).sort((a, b) => a.date.localeCompare(b.date));
 const coming = due.filter(w => w.date >= today), passed = due.filter(w => w.date < today).reverse().slice(0, 40);
-const deadline = w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a> <a href="../${w.seen}/index.html">Edition of ${short(w.seen)}</a></p></div></li>`;
+const deadline = (w, root = '../') => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a> <a href="${root}${w.seen}/index.html">Edition of ${short(w.seen)}</a></p></div></li>`;
+const feed = base.replace(/^https?:/, 'webcal:') + '/deadlines.ics';
 writeFileSync('dist/deadlines/index.html', page({
   title: `AI deadlines: shutdowns, price changes and cut-off dates | ${fullName}`, desc: 'Upcoming AI model shutdowns, price changes and support cut-off dates, collected from every edition.', path: 'deadlines/', root: '../',
   here: 'deadlines',
-  body: `<div class="band"><div class="wrap intro"><div><h1>Deadlines</h1><p class="summary">Shutdowns, price changes and support cut-offs collected from every edition, soonest first. Check the source before you plan around a date.</p></div></div></div>
-<main id="main" class="wrap deadlines"><h2>Coming up</h2>${coming.length ? `<ol>${coming.map(deadline).join('')}</ol>` : '<p>No upcoming dates right now.</p>'}${passed.length ? `<h2>Passed</h2><ol class="past">${passed.map(deadline).join('')}</ol>` : ''}</main>`,
+  body: `<div class="band"><div class="wrap intro"><div><h1>Deadlines</h1><p class="summary">Shutdowns, price changes and support cut-offs collected from every edition, soonest first. Check the source before you plan around a date.</p><p class="turn"><a href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(feed)}">Add to Google Calendar</a><a href="${feed}">Add to Apple or Outlook</a><a href="../deadlines.ics">Calendar file</a></p></div></div></div>
+<main id="main" class="wrap deadlines"><h2>Coming up</h2>${coming.length ? `<ol>${coming.map(w => deadline(w)).join('')}</ol>` : '<p>No upcoming dates right now.</p>'}${passed.length ? `<h2>Passed</h2><ol class="past">${passed.map(w => deadline(w)).join('')}</ol>` : ''}</main>`,
 }));
+
+// The same dates as an iCalendar feed. The uid comes from the watch id, so a moved date updates the event instead of adding one.
+const ics = s => String(s).replace(/([\\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
+const fold = line => { // 75 bytes at most per line, never splitting a character
+  const out = ['']; let size = 0;
+  for (const ch of line) {
+    const n = Buffer.byteLength(ch);
+    if (size + n > 74) { out.push(' '); size = 1; }
+    out[out.length - 1] += ch; size += n;
+  }
+  return out.join('\r\n');
+};
+const compact = d => d.replace(/-/g, '');
+const dayAfter = d => new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10);
+const eventTitle = w => { // the first sentence, with the vendor in front unless it is already named
+  const first = w.text.split(/(?<=[.!?])\s+(?=[A-Z])/)[0].replace(/\.$/, '');
+  return first.includes(w.vendor) ? first : `${w.vendor}: ${first}`;
+};
+const event = w => ['BEGIN:VEVENT', `UID:${w.id}@${new URL(base).hostname}`, `DTSTAMP:${compact(w.seen)}T000000Z`, `DTSTART;VALUE=DATE:${compact(w.date)}`, `DTEND;VALUE=DATE:${compact(dayAfter(w.date))}`,
+  `SUMMARY:${ics(eventTitle(w))}`, `DESCRIPTION:${ics(`${w.text}\n\nSource: ${w.url}\nCheck the source before you plan around this date.`)}`, `URL:${w.url}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'];
+writeFileSync('dist/deadlines.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${ics(fullName)}//Deadlines//EN`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${ics(cfg.name)} deadlines`, 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H',
+  ...due.filter(w => w.id).flatMap(event), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n');
+
+function topic(path, name, desc, stories, dates = []) {
+  mkdirSync('dist/' + path, { recursive: true });
+  writeFileSync(`dist/${path}/index.html`, page({
+    title: `${name} | ${fullName}`, desc, path: path + '/', root: '../../',
+    body: `<div class="band"><div class="wrap intro"><div><h1>${esc(name)}</h1><p class="summary">${esc(desc)}</p><p class="facts">${count(stories.length)}</p></div></div></div>
+<main id="main" class="wrap deadlines topic">${dates.length ? `<h2>Coming up</h2><ol>${dates.map(w => deadline(w, '../../')).join('')}</ol>` : ''}<h2>Stories</h2><ol>${stories.map(s => `<li><time datetime="${s.date}">${fmt(s.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div><b>${esc(s.vendor)}${s.verdict ? `: ${VERDICT[s.verdict]}` : ''}</b> <a href="../../${s.date}/index.html#${s.id}">${esc(s.headline)}</a></div></li>`).join('')}</ol>${browse('../../', path)}</main>`,
+  }));
+}
+for (const c of companies) topic('company/' + slug(c), `${c}: AI news and deadlines`, `Every ${c} story covered in ${cfg.name}, newest first, with a verdict on what to do.`, all.filter(s => owner(s) === c), coming.filter(w => owner(w) === c));
+const MEANING = { act: 'Something breaks, expires or is unsafe unless you do something.', test: 'Worth trying now, because it could change cost, quality or design.', watch: 'Matters later, or cannot be used yet.', ignore: 'Widely discussed, but most teams need no change.' };
+for (const v of verdicts) topic('verdict/' + v, `Verdict: ${VERDICT[v]}`, MEANING[v], all.filter(s => s.verdict === v));
+
 writeFileSync('dist/404.html', page({ title: `No edition here | ${fullName}`, desc: cfg.tagline, path: '404.html', root: base + '/', body: `<main id="main" class="band"><div class="wrap intro"><div><h1>No edition at that address</h1><p class="summary">Pick a day from <a href="${base}/archive/">all dates</a>.</p></div></div></main>` }));
 
 const item = e => `<item><title>${esc(long(e.date))}</title><link>${base}/${e.date}/</link><guid>${base}/${e.date}/</guid><pubDate>${new Date(e.date + 'T01:30Z').toUTCString()}</pubDate><description>${esc(e.summary + ' ' + e.stories.map(s => `${s.vendor}: ${s.headline}`).join('. '))}</description></item>`;
@@ -186,6 +240,6 @@ ${list.slice(0, 30).map(item).join('\n')}
 </channel></rss>
 `);
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', ...verdicts.map(v => `verdict/${v}/`), ...companies.map(c => `company/${slug(c)}/`), ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
 `);
 console.log(`built ${editions.length} edition(s) into dist/`);

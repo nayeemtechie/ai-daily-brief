@@ -65,6 +65,7 @@ Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.js
 - `sources`: put the vendor's own page first as `primary`; coverage is `press`. Only cite pages you opened or saw in search results during this run.
 - Attribute vendors' claims ("Google says"). If sources disagree on a number, leave it out or say so.
 - Something already covered needs a real development and `"updateOf": "<old id>"`.
+- `coverage`: how many core pages you read today, for example `{"read": 7, "total": 9, "missed": ["OpenAI release notes", "xAI news"]}`. Count every core page listed in the scheduled task's prompt. An old copy, or a page replaced by a fallback, is missed. Name every missed page, and use `[]` when there are none. Readers see this line.
 - `watch`: upcoming dates that need action, such as shutdowns, price changes and support cut-offs. These also feed the Deadlines page, so keep each `id` the same from day to day and give `vendor`. Carry items forward until they pass, and correct the date if the vendor moves it. When the OpenAI deprecations page can be read, compare it with the list and add any missing shutdown. Items in older editions have no id: give them one when you carry them forward.
 - Order stories by usefulness to a general reader.
 
