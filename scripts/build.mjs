@@ -27,6 +27,8 @@ const companyOf = { Claude: 'Anthropic', ChatGPT: 'OpenAI', OpenAI: 'OpenAI', Ge
 for (const e of editions) for (const s of e.stories) if (s.company) companyOf[s.vendor] = s.company.trim();
 const owner = x => x.company?.trim() || companyOf[x.vendor] || x.vendor;
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// "primary" is what editions used before sources were labelled by who wrote them.
+const SOURCE = { vendor: 'Vendor', researcher: 'Researcher', press: 'Press', primary: 'Primary' };
 const STATUS = { available: 'Available now', 'rolling-out': 'Rolling out', preview: 'Preview', expected: 'Expected, not out yet', warning: 'Security warning' };
 
 // Share images are written as HTML here and turned into PNGs by scripts/share.mjs.
@@ -75,13 +77,13 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 <header class="top">
 <div class="wrap">
 <a class="name" href="${root}index.html"><img src="${root}assets/icon.svg?v=${iconV}" alt="" width="28" height="28"><span>${esc(cfg.name)} <small>${esc(cfg.byline)}</small></span></a>
-<nav aria-label="Site"><a href="${root}index.html"${here === 'latest' ? ' aria-current="page"' : ''}>Latest</a><a href="${root}archive/index.html"${here === 'archive' ? ' aria-current="page"' : ''}>All dates</a><a href="${root}deadlines/index.html"${here === 'deadlines' ? ' aria-current="page"' : ''}>Deadlines</a></nav>
+<nav aria-label="Site"><a href="${root}index.html"${here === 'latest' ? ' aria-current="page"' : ''}>Latest</a><a href="${root}archive/index.html"${here === 'archive' ? ' aria-current="page"' : ''}>All dates</a><a href="${root}deadlines/index.html"${here === 'deadlines' ? ' aria-current="page"' : ''}>Deadlines</a><a class="extra" href="${root}about/index.html"${here === 'about' ? ' aria-current="page"' : ''}>About</a></nav>
 </div>
 </header>
 ${body}
 <footer class="foot">
 <div class="wrap"><p>Agentic News by Claude, an AI model made by Anthropic.${cfg.goatcounter ? ' Visits are counted without cookies.' : ''}</p>
-<p class="by"><span>Developed by <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">${esc(cfg.author.name)}</a></span> <a href="${root}feed.xml">RSS feed</a></p></div>
+<p class="by"><span>Developed by <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="author me noopener">${esc(cfg.author.name)}</a></span> <a href="${root}about/index.html">About and corrections</a> <a href="${root}feed.xml">RSS feed</a></p></div>
 </footer>
 ${cfg.goatcounter ? `<script data-goatcounter="https://${esc(cfg.goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : ''}
 </body>
@@ -107,7 +109,10 @@ function month(ym, current, root) {
 <thead><tr>${heads.map(([a, b]) => `<th scope="col" abbr="${a}">${b}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-function story(s, i, root) {
+// From 29 December 2026 readers are told when a story rests on nobody from the vendor.
+const noVendor = (s, date) => date >= '2026-12-29' && !s.sources.some(c => c.kind === 'vendor' || c.kind === 'primary');
+
+function story(s, i, root, date) {
   return `<article class="story${i ? '' : ' lead'}" id="${s.id}">
 <p class="meta"><b><a href="${root}company/${slug(owner(s))}/index.html">${esc(s.vendor)}</a></b><span class="status ${s.status}">${STATUS[s.status]}</span>${s.breaking ? '<span class="status breaking">Breaking change</span>' : ''}<time datetime="${s.eventDate}">${short(s.eventDate)}</time></p>
 <h2>${esc(s.headline)}</h2>
@@ -116,7 +121,8 @@ ${s.verdict ? `<p class="verdict ${s.verdict}"><b><a href="${root}verdict/${s.ve
 <dl class="facts2"><div><dt>Why it matters</dt><dd>${esc(s.why)}</dd></div><div><dt>${s.status === 'warning' ? 'Who is affected' : 'Who gets it'}</dt><dd>${esc(s.who)}</dd></div></dl>
 ${s.breaking ? `<p class="breaks"><b>What breaks:</b> ${esc(s.breaking.text)}${s.breaking.url ? ` <a href="${esc(s.breaking.url)}" target="_blank" rel="noopener">Migration guide</a>` : ''}</p>` : ''}
 ${s.roles ? `<dl class="roles">${Object.keys(ROLES).filter(r => s.roles[r]).map(r => `<div><dt>${ROLES[r]}</dt><dd>${esc(s.roles[r])}</dd></div>`).join('')}</dl>` : ''}
-<div class="sources"><h3>Sources</h3><ul>${s.sources.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>${c.kind === 'press' ? ' <span>Press</span>' : ''}</li>`).join('')}</ul></div>
+<div class="sources"><h3>Sources</h3><ul>${s.sources.map(c => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>${` <span>${SOURCE[c.kind]}</span>`}</li>`).join('')}</ul></div>
+${noVendor(s, date) ? `<p class="novendor">No page from ${esc(owner(s))} is cited for this story.</p>` : ''}
 </article>`;
 }
 
@@ -133,6 +139,7 @@ function edition(e, root) {
 <h1>${fmt(e.date, { weekday: 'long' })}, <span>${fmt(e.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span></h1>
 <p class="summary">${esc(e.summary)}</p>
 <p class="facts">${e.stories.length ? `${e.stories.length} ${e.stories.length === 1 ? 'story' : 'stories'}, ${minutes(e)} minute read` : 'Nothing major today'}</p>
+${(e.updated ?? []).map(u => `<p class="updated"><b>Updated ${fmt(u.date, { day: 'numeric', month: 'long' })}:</b> ${esc(u.text)}</p>`).join('')}
 ${e.coverage ? `<p class="coverage">${coverage(e.coverage)}</p>` : ''}
 ${prev || next ? `<nav class="turn" aria-label="Other dates">${prev ? `<a rel="prev" href="${root}${prev.date}/index.html">Previous: ${short(prev.date)}</a>` : ''}${next ? `<a rel="next" href="${root}${next.date}/index.html">Next: ${short(next.date)}</a>` : ''}</nav>` : ''}
 </div>
@@ -141,7 +148,7 @@ ${e.stories.length > 1 ? `<nav class="glance" aria-label="Stories in this editio
 </div>
 <div class="wrap layout">
 <main id="main">
-${e.stories.map((s, n) => story(s, n, root)).join('\n') || '<p class="quiet">No release or change met the bar for this edition.</p>'}
+${e.stories.map((s, n) => story(s, n, root, e.date)).join('\n') || '<p class="quiet">No release or change met the bar for this edition.</p>'}
 </main>
 <aside class="rail">
 ${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch.map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a></p></li>`).join('')}</ul><p class="more"><a href="${root}deadlines/index.html">See all deadlines</a></p></section>` : ''}
@@ -183,12 +190,17 @@ writeFileSync('dist/archive/index.html', page({
 }));
 // Every "Dates to watch" item from every edition. The newest wording and date win.
 const dates = new Map();
-for (const e of editions) for (const w of e.watch ?? []) dates.set(w.id ?? `${w.date} ${w.url}`, { ...w, seen: e.date });
+// "first" is the edition that listed it first. "checked" is the last day its source was read, and only holds while the date is unchanged.
+for (const e of editions) for (const w of e.watch ?? []) {
+  const key = w.id ?? `${w.date} ${w.url}`, old = dates.get(key);
+  dates.set(key, { ...w, checked: w.checked ?? (old?.date === w.date ? old.checked : undefined), first: old?.first ?? e.date, seen: e.date });
+}
+const checked = w => w.checked ? `Source last checked ${short(w.checked)}` : `First listed ${short(w.first)}, no later check recorded`;
 // Early editions had no ids: drop those entries once a later edition carries the same item with one.
 const withId = new Set([...dates.values()].filter(w => w.id).map(w => `${w.date} ${w.url}`));
 const due = [...dates.values()].filter(w => w.id || !withId.has(`${w.date} ${w.url}`)).sort((a, b) => a.date.localeCompare(b.date));
 const coming = due.filter(w => w.date >= today), passed = due.filter(w => w.date < today).reverse().slice(0, 40);
-const deadline = (w, root = '../') => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a> <a href="${root}${w.seen}/index.html">Edition of ${short(w.seen)}</a></p></div></li>`;
+const deadline = (w, root = '../') => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div>${w.vendor ? `<b>${esc(w.vendor)}</b> ` : ''}${esc(w.text)}<p><a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a> <a href="${root}${w.seen}/index.html">Edition of ${short(w.seen)}</a> <span>${checked(w)}</span></p></div></li>`;
 const feed = base.replace(/^https?:/, 'webcal:') + '/deadlines.ics';
 writeFileSync('dist/deadlines/index.html', page({
   title: `AI deadlines: shutdowns, price changes and cut-off dates | ${fullName}`, desc: 'Upcoming AI model shutdowns, price changes and support cut-off dates, collected from every edition.', path: 'deadlines/', root: '../',
@@ -215,7 +227,7 @@ const eventTitle = w => { // the first sentence, with the vendor in front unless
   return first.includes(w.vendor) ? first : `${w.vendor}: ${first}`;
 };
 const event = w => ['BEGIN:VEVENT', `UID:${w.id}@${new URL(base).hostname}`, `DTSTAMP:${compact(w.seen)}T000000Z`, `DTSTART;VALUE=DATE:${compact(w.date)}`, `DTEND;VALUE=DATE:${compact(dayAfter(w.date))}`,
-  `SUMMARY:${ics(eventTitle(w))}`, `DESCRIPTION:${ics(`${w.text}\n\nSource: ${w.url}\nCheck the source before you plan around this date.`)}`, `URL:${w.url}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'];
+  `SUMMARY:${ics(eventTitle(w))}`, `DESCRIPTION:${ics(`${w.text}\n\nSource: ${w.url}\n${checked(w)}.\nCheck the source before you plan around this date.`)}`, `URL:${w.url}`, 'TRANSP:TRANSPARENT', 'END:VEVENT'];
 writeFileSync('dist/deadlines.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${ics(fullName)}//Deadlines//EN`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${ics(cfg.name)} deadlines`, 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H',
   ...due.filter(w => w.id).flatMap(event), 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n');
 
@@ -231,6 +243,33 @@ for (const c of companies) topic('company/' + slug(c), `${c}: AI news and deadli
 const MEANING = { act: 'Something breaks, expires or is unsafe unless you do something.', test: 'Worth trying now, because it could change cost, quality or design.', watch: 'Matters later, or cannot be used yet.', ignore: 'Widely discussed, but most teams need no change.' };
 for (const v of verdicts) topic('verdict/' + v, `Verdict: ${VERDICT[v]}`, MEANING[v], all.filter(s => s.verdict === v));
 
+mkdirSync('dist/about');
+const history = 'https://github.com/nayeemtechie/ai-daily-brief/commits/main/editions';
+const updates = list.flatMap(e => (e.updated ?? []).map(u => ({ ...u, edition: e.date }))).sort((a, b) => b.date.localeCompare(a.date));
+writeFileSync('dist/about/index.html', page({
+  title: `About ${fullName}`, desc: 'How stories are chosen, what the verdicts mean, who writes the editions, and how corrections are made.', path: 'about/', root: '../', here: 'about',
+  body: `<div class="band"><div class="wrap intro"><div><h1>About</h1><p class="summary">${esc(cfg.name)} is a daily page of AI news for developers, architects and technology leaders. Each story says what changed and what to do about it.</p></div></div></div>
+<main id="main" class="wrap prose">
+<h2>Who writes it</h2>
+<p>Claude, an AI model made by Anthropic, finds the stories, writes them and publishes each edition automatically. No person reviews an edition before it goes live. ${esc(cfg.author.name)} built the site, sets its rules and is responsible for it.</p>
+<p>AI can make mistakes. Open the linked source before you act on a story or plan around a date.</p>
+<h2>Conflict of interest</h2>
+<p>Anthropic is one of the companies covered here. The rules tell Claude to score its maker's news like anyone else's, and to be especially strict with it. You can check the balance on the <a href="../company/anthropic/index.html">Anthropic page</a>.</p>
+<h2>How stories are chosen</h2>
+<p>Each candidate is scored on four points: how many people it affects, whether it can be used now, how new it is, and whether it changes what you should do. An edition has six stories at most, normally one per company. Security warnings that need action always qualify. Funding, hiring, opinion and minor fixes are left out, so some days are quiet.</p>
+<h2>What the verdicts mean</h2>
+<p>Verdicts are written for a team that already uses the product.</p>
+<dl>${Object.keys(VERDICT).map(v => `<div><dt>${VERDICT[v]}</dt><dd>${MEANING[v]}</dd></div>`).join('')}</dl>
+<h2>What the source labels mean</h2>
+<dl><div><dt>Vendor</dt><dd>The company or project the story is about.</dd></div><div><dt>Researcher</dt><dd>Someone reporting their own findings, such as a security firm, or a public body.</dd></div><div><dt>Press</dt><dd>News coverage and commentary.</dd></div><div><dt>Primary</dt><dd>Used in editions before 29 December 2026 for vendors and researchers alike.</dd></div></dl>
+<h2>Corrections</h2>
+<p>When an edition changes after it is published, a dated note at the top says what changed. Every version is kept in the <a href="${history}" target="_blank" rel="noopener">public history</a>. To report a mistake, message <a href="${esc(cfg.author.linkedin)}" target="_blank" rel="noopener">${esc(cfg.author.name)} on LinkedIn</a>.</p>
+${updates.length ? `<ul class="log">${updates.map(u => `<li><time datetime="${u.date}">${fmt(u.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time> <a href="../${u.edition}/index.html">Edition of ${short(u.edition)}</a>: ${esc(u.text)}</li>`).join('')}</ul>` : ''}
+<h2>Privacy</h2>
+<p>${cfg.goatcounter ? 'Visits are counted with GoatCounter, without cookies.' : 'Visits are not counted.'}</p>
+</main>`,
+}));
+
 writeFileSync('dist/404.html', page({ title: `No edition here | ${fullName}`, desc: cfg.tagline, path: '404.html', root: base + '/', body: `<main id="main" class="band"><div class="wrap intro"><div><h1>No edition at that address</h1><p class="summary">Pick a day from <a href="${base}/archive/">all dates</a>.</p></div></div></main>` }));
 
 const item = e => `<item><title>${esc(long(e.date))}</title><link>${base}/${e.date}/</link><guid>${base}/${e.date}/</guid><pubDate>${new Date(e.date + 'T01:30Z').toUTCString()}</pubDate><description>${esc(e.summary + ' ' + e.stories.map(s => `${s.vendor}: ${s.headline}`).join('. '))}</description></item>`;
@@ -240,6 +279,6 @@ ${list.slice(0, 30).map(item).join('\n')}
 </channel></rss>
 `);
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', ...verdicts.map(v => `verdict/${v}/`), ...companies.map(c => `company/${slug(c)}/`), ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', 'about/', ...verdicts.map(v => `verdict/${v}/`), ...companies.map(c => `company/${slug(c)}/`), ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
 `);
 console.log(`built ${editions.length} edition(s) into dist/`);

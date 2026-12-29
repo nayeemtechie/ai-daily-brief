@@ -47,13 +47,20 @@ Each company and verdict has a page listing its stories, linked from the stories
 
 From 30 December 2026 each edition should carry `coverage`, which shows readers how many main release pages were read and which were missed. The check warns when it is absent and fails when it is wrong.
 
+## Trust features
+
+- **About page** (`/about/`): who writes the site, how stories are chosen, verdicts, source labels and corrections. The text is in `scripts/build.mjs`.
+- **Corrections**: if you change a published edition, add `"updated": [{"date": "YYYY-MM-DD", "text": "What changed"}]` to it. The note shows on that edition and on the About page.
+- **Source labels**: `vendor`, `researcher` or `press`. Editions before 29 December 2026 use `primary`.
+- **Last checked**: a `watch` item's `checked` date is the last day its source was read.
+
 ## Visitor statistics
 
 Counted by GoatCounter, without cookies, at https://nayeemtech.goatcounter.com. The code is `goatcounter` in `site.config.json`; empty it to switch counting off.
 
 ## What the check rejects
 
-Missing or non-https sources, future dates, events over 3 days old (7 for `warning` stories or with `catchUp`), more than 8 stories, over-long text, stories repeated from the last 14 days without `updateOf`, a second story from one company without `exception`, and missing or unknown verdicts. A story with no primary source gets a warning.
+Missing or non-https sources, future dates, events over 3 days old (7 for `warning` stories or with `catchUp`), more than 8 stories, over-long text, stories repeated from the last 14 days without `updateOf`, a second story from one company without `exception`, and missing or unknown verdicts. A story with no vendor source gets a warning.
 
 ## Phase 2: reels
 

@@ -1,6 +1,12 @@
 {
   "date": "2026-12-29",
   "summary": "Two security warnings need action today: ByteDance's UI-TARS agent tools are being attacked and npm still installs the unsafe versions, and PaperCut's print server fixes are out.",
+  "updated": [
+    {
+      "date": "2026-12-29",
+      "text": "Added the UI-TARS warning, the coverage line and two OpenAI shutdown dates. Removed a note about PaperCut Release Stations that was not rechecked."
+    }
+  ],
   "coverage": {
     "read": 8,
     "total": 9,
@@ -31,12 +37,12 @@
         {
           "title": "Pluto Security",
           "url": "https://pluto.security/blog/cvss-10-in-bytedance/",
-          "kind": "primary"
+          "kind": "researcher"
         },
         {
           "title": "VulnCheck advisory",
           "url": "https://www.vulncheck.com/advisories/ui-tars-desktop-agent-infra-mcp-servers-bind-every-interface-without-authentication-exposing-arbitrary-command-execution",
-          "kind": "primary"
+          "kind": "researcher"
         },
         {
           "title": "The Hacker News",
@@ -68,7 +74,7 @@
         {
           "title": "PaperCut advance notice and release update",
           "url": "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/",
-          "kind": "primary"
+          "kind": "vendor"
         }
       ]
     }
@@ -86,21 +92,24 @@
       "vendor": "OpenAI",
       "date": "2027-01-06",
       "text": "OpenAI shuts down the tts-1, tts-1-hd and gpt-4o-mini-tts speech models in its API. It recommends gpt-realtime-2.1-mini.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "openai-eu-fast-tier-end",
       "vendor": "OpenAI",
       "date": "2027-01-11",
       "text": "OpenAI ends fast and priority processing for GPT-5.2, GPT-5.4 and GPT-5.4 mini with EU data residency. Use standard processing or the GPT-6.2 family.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "gemini-codemender-cache-billing",
       "vendor": "Gemini",
       "date": "2027-01-12",
       "text": "Google starts charging for cache writes in CodeMender sessions that use Gemini Helium, Gemini 4 Neon or Gemini 4 Hydrogen.",
-      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes"
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes",
+      "checked": "2026-12-29"
     },
     {
       "id": "gemini-4-cache-write-billing",
@@ -114,7 +123,8 @@
       "vendor": "OpenAI",
       "date": "2027-01-14",
       "text": "OpenAI shuts down GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API, along with fine-tuned versions. It recommends gpt-6-luna.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "chatgpt-intel-mac-support",
@@ -128,49 +138,56 @@
       "vendor": "OpenAI",
       "date": "2027-01-20",
       "text": "OpenAI shuts down its older gpt-realtime, gpt-audio and GPT-4o audio models in the API. Replacements are gpt-realtime-2.1, its mini version and gpt-audio-1.5.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "claude-opus-4-5-retirement",
       "vendor": "Claude",
       "date": "2027-01-22",
       "text": "Anthropic retires Claude Opus 4.5 on the Claude API. It recommends moving to Claude Opus 5.5.",
-      "url": "https://platform.claude.com/docs/en/release-notes/overview.md"
+      "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "openai-gpt-5-5-cyber-preview-shutdown",
       "vendor": "OpenAI",
       "date": "2027-02-01",
       "text": "OpenAI shuts down gpt-5.5-cyber-preview in its API. It recommends the most capable cyber model your organization can use.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "openai-gpt-image-2-shutdown",
       "vendor": "OpenAI",
       "date": "2027-02-10",
       "text": "OpenAI shuts down gpt-image-2 in its API. It recommends one of the two gpt-image-2.6 models.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "openai-transcription-shutdown",
       "vendor": "OpenAI",
       "date": "2027-02-26",
       "text": "OpenAI shuts down whisper-1 and the GPT-4o transcription models in its API, plus the audio translations endpoint.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "openai-gpt-5-1-shutdown",
       "vendor": "OpenAI",
       "date": "2027-04-01",
       "text": "OpenAI shuts down GPT-5.1, GPT-5.3-Codex and GPT-5.4 nano in its API. It recommends gpt-6.2-sol for the first two and gpt-6-luna for nano.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     },
     {
       "id": "openai-realtime-2-live-1-shutdown",
       "vendor": "OpenAI",
       "date": "2027-06-01",
       "text": "OpenAI shuts down gpt-realtime-2 and gpt-live-1 in its API. Replacements are gpt-realtime-2.1 and gpt-live-1.1.",
-      "url": "https://developers.openai.com/api/docs/deprecations.md"
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-29"
     }
   ]
 }

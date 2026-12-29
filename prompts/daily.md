@@ -62,11 +62,12 @@ Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.js
 - `roles`: one line of 30 words at most for `developers` (code and tools), `architects` (cost, lock-in, data location, speed, reliability) or `leaders` (budget, risk, timing). Include only roles with something specific to say, at least one. Do not repeat `why`.
 - `breaking`: only when a source says existing code, settings or integrations will stop working. Give `text`, and `url` for the vendor's migration page if you opened one. Otherwise leave it out.
 - `eventDate`: the day it happened, not the day it was covered.
-- `sources`: put the vendor's own page first as `primary`; coverage is `press`. Only cite pages you opened or saw in search results during this run.
+- `sources`: put the vendor's own page first. `kind` says who wrote the page: `vendor` is the company or project the story is about, `researcher` is someone reporting their own findings (such as a security firm) or a public body, and `press` is news coverage and commentary. Never label a researcher as the vendor. Readers see the labels, and a note when no vendor page is cited. Only cite pages you opened or saw in search results during this run.
 - Attribute vendors' claims ("Google says"). If sources disagree on a number, leave it out or say so.
 - Something already covered needs a real development and `"updateOf": "<old id>"`.
 - `coverage`: how many core pages you read today, for example `{"read": 7, "total": 9, "missed": ["OpenAI release notes", "xAI news"]}`. Count every core page listed in the scheduled task's prompt. An old copy, or a page replaced by a fallback, is missed. Name every missed page, and use `[]` when there are none. Readers see this line.
-- `watch`: upcoming dates that need action, such as shutdowns, price changes and support cut-offs. These also feed the Deadlines page, so keep each `id` the same from day to day and give `vendor`. Carry items forward until they pass, and correct the date if the vendor moves it. When the OpenAI deprecations page can be read, compare it with the list and add any missing shutdown. Items in older editions have no id: give them one when you carry them forward.
+- `updated`: only when a published edition is changed later at the owner's request. Add `{"date": "<day of the change>", "text": "<what changed>"}`, 45 words at most, and keep earlier notes. Leave it out of a new edition.
+- `watch`: upcoming dates that need action, such as shutdowns, price changes and support cut-offs. These also feed the Deadlines page, so keep each `id` the same from day to day and give `vendor`. `checked` is the last day the source was read and confirmed the date: set it to today only if you read that source in this run and saw the date there. Otherwise carry the old `checked` forward unchanged, or leave it out if there is none. Readers see it. Carry items forward until they pass, and correct the date if the vendor moves it. When the OpenAI deprecations page can be read, compare it with the list and add any missing shutdown. Items in older editions have no id: give them one when you carry them forward.
 - Order stories by usefulness to a general reader.
 
 ## 5. Check and publish
@@ -74,7 +75,7 @@ Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.js
 - Run `npm run build` and fix every error. Never edit the checking script to get past one.
 - Change only today's file in `editions/`.
 - AUTOMATIC MODE (current): editions go live without a human check, so do a second pass first. Reread each story as a sceptical editor, open its main source again, and remove any claim, or the whole story, that the source does not support. Publishing fewer stories is better than publishing a wrong one.
-- An `act` verdict needs the vendor's own page or two independent sources.
+- An `act` verdict needs the vendor's own page or two independent sources. A researcher's page is not the vendor's own page.
 - Then commit to `main` with the message "Edition <today>" and push. Push only if the build passes. If `main` has moved, pull and try again; never force-push.
 - If the push to `main` is refused, push the branch `claude/edition-<today>` and open a pull request instead, and say so clearly.
 - If two or more of the core pages could not be read, or were old copies, say so in the edition's summary. Name them at the start of the final message and of any notification, so that a quiet edition is not mistaken for a quiet news day.

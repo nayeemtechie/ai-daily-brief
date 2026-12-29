@@ -7,6 +7,7 @@ const DIR = process.argv[2] ?? 'editions';
 const STATUS = ['available', 'rolling-out', 'preview', 'expected', 'warning'];
 const VERDICT = ['act', 'test', 'watch', 'ignore'];
 const ROLES = ['developers', 'architects', 'leaders'];
+const SOURCES = ['vendor', 'researcher', 'press', 'primary']; // "primary" is the old label for the first two
 const V2 = '2026-12-24'; // verdicts, role lines, companies and watch ids are required from this edition on
 const DAY = 86400000;
 const errors = [], warnings = [];
@@ -40,6 +41,11 @@ for (const file of files) {
     if (!Number.isInteger(read) || !Number.isInteger(total) || total < 1 || read < 0 || read > total) err('"coverage" needs whole numbers, with "read" no higher than "total"');
     else if (!Array.isArray(missed) || missed.length !== total - read || missed.some(m => typeof m !== 'string' || !m.trim())) err('"coverage.missed" must name each main page that was not read');
   } else if (e.date > '2026-12-29') warnings.push(`${file}: no "coverage", so readers cannot see which main pages were read`);
+
+  if (e.updated !== undefined) {
+    if (!Array.isArray(e.updated) || !e.updated.length) err('"updated" must be a list of notes, or left out');
+    else for (const u of e.updated) if (!isDate(u?.date) || u.date < e.date || typeof u.text !== 'string' || !u.text.trim() || words(u.text) > 45) err('each "updated" note needs a date on or after the edition, and text of 45 words at most');
+  }
 
   const v2 = e.date >= V2, companies = new Map();
   const ids = new Set();
@@ -81,11 +87,12 @@ for (const file of files) {
     if (!s.sources?.length) bad('needs at least one source');
     for (const c of s.sources ?? []) {
       if (!c.title || !isHttps(c.url)) bad('every source needs a title and an https link');
-      if (!['primary', 'press'].includes(c.kind)) bad('source "kind" must be primary or press');
+      if (!SOURCES.includes(c.kind)) bad('source "kind" must be vendor, researcher or press');
+      else if (c.kind === 'primary' && e.date > '2026-12-29') warnings.push(`${file}: [${s.id}] uses the old source label "primary"; use vendor or researcher`);
     }
-    if (s.sources && !s.sources.some(c => c.kind === 'primary')) warnings.push(`${file}: [${s.id}] has no primary source`);
+    if (s.sources && !s.sources.some(c => c.kind === 'primary' || c.kind === 'vendor')) warnings.push(`${file}: [${s.id}] has no vendor source`);
     const hosts = new Set((s.sources ?? []).filter(c => isHttps(c.url)).map(c => new URL(c.url).hostname));
-    if (e.date >= '2026-12-25' && s.verdict === 'act' && !s.sources?.some(c => c.kind === 'primary') && hosts.size < 2) bad('an "act" verdict needs the vendor\'s own page or two independent sources');
+    if (e.date >= '2026-12-25' && s.verdict === 'act' && !s.sources?.some(c => c.kind === 'primary' || c.kind === 'vendor') && hosts.size < 2) bad('an "act" verdict needs the vendor\'s own page or two independent sources');
     if (!s.updateOf) for (const p of past) {
       if (at - p.at > 14 * DAY) continue;
       if (p.id === s.id || similar(p.headline, s.headline ?? '') > 0.6) bad(`repeats "${p.headline}" (${p.date}); set "updateOf" if something new happened`);
@@ -93,6 +100,7 @@ for (const file of files) {
   }
   const watchIds = new Set();
   for (const w of e.watch ?? []) {
+    if (w.checked !== undefined && !isDate(w.checked)) err(`watch item "${w.id}": "checked" must be a real date`);
     if (!isDate(w.date) || !w.text || !isHttps(w.url)) err('each "watch" item needs date, text and an https url');
     if (v2) {
       if (!/^[a-z0-9-]+$/.test(w.id ?? '') || !w.vendor) err('each "watch" item needs an id and a vendor');
