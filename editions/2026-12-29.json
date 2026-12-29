@@ -1,26 +1,66 @@
 {
   "date": "2026-12-29",
-  "summary": "PaperCut's print server fixes are out, so install them now. We could not open any of our nine main release pages for Claude, ChatGPT, Gemini and Grok today, so there may be news we missed. Deadlines are carried over, not rechecked.",
+  "summary": "Two security warnings need action today: ByteDance's UI-TARS agent tools are being attacked and npm still installs the unsafe versions, and PaperCut's print server fixes are out.",
+  "coverage": {
+    "read": 8,
+    "total": 9,
+    "missed": [
+      "Gemini API changelog"
+    ]
+  },
   "stories": [
+    {
+      "id": "ui-tars-mcp-servers-exploited",
+      "vendor": "UI-TARS",
+      "company": "ByteDance",
+      "short": "Attacked agent tools still have no fixed version on npm",
+      "headline": "Attackers are exploiting UI-TARS agent tools, and npm still installs the unsafe versions",
+      "brief": "Some MCP servers from ByteDance's UI-TARS project let anyone who can reach them run commands without logging in. VulnCheck, a security firm, added the flaw to its list of exploited vulnerabilities on 26 December. ByteDance fixed the code on GitHub in July, but Pluto Security says the fix never reached npm. The project was archived in November.",
+      "why": "Reinstalling or updating from npm does not help, because the newest packages are still unsafe. A second flaw can let a web page reach a server that only listens on your own machine.",
+      "who": "Anyone running mcp-http-server, or the @agent-infra commands or filesystem servers, in HTTP mode. Pluto Security says stdio mode is not affected by the main flaw, CVE-2026-81735.",
+      "status": "warning",
+      "verdict": "act",
+      "action": "Find these packages, then remove them or switch to stdio mode. If a server was reachable from a network, investigate and change its credentials.",
+      "roles": {
+        "developers": "Check dependencies too: Pluto Security counts 26 npm packages that use mcp-http-server. The fixed code kept version number 1.2.4, so the number alone proves nothing.",
+        "architects": "Require a login on every MCP server that uses HTTP, and set its listening address yourself instead of trusting the default.",
+        "leaders": "The project is archived, so do not wait for a vendor update. Ask teams to confirm whether they use it."
+      },
+      "eventDate": "2026-12-26",
+      "sources": [
+        {
+          "title": "Pluto Security",
+          "url": "https://pluto.security/blog/cvss-10-in-bytedance/",
+          "kind": "primary"
+        },
+        {
+          "title": "VulnCheck advisory",
+          "url": "https://www.vulncheck.com/advisories/ui-tars-desktop-agent-infra-mcp-servers-bind-every-interface-without-authentication-exposing-arbitrary-command-execution",
+          "kind": "primary"
+        },
+        {
+          "title": "The Hacker News",
+          "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html",
+          "kind": "press"
+        }
+      ]
+    },
     {
       "id": "papercut-fixes-released",
       "vendor": "PaperCut",
       "company": "PaperCut",
       "short": "Fixes for the attacked print servers are ready to install",
       "headline": "PaperCut releases fixes for print servers under attack; version 24 and older must upgrade",
-      "brief": "PaperCut NG and MF versions 26.0.8 and 25.0.15 are now available. The company says it knows of a small number of attacks on servers that can be reached from the internet. It earlier said attackers were using AI-generated, multi-step attacks. Anthropic's security team, using Claude, also found and reported possible exploits.",
-      "why": "PaperCut warns that bots may work out the flaws from the fixes within 24 to 48 hours. Servers that are not updated could therefore become easier targets this week.",
+      "brief": "PaperCut NG and MF versions 26.0.8 and 25.0.15 are now available. The company reports targeted attacks on servers that can be reached from the internet, and says the attacks are AI-generated and use several steps. Anthropic's security researchers, using Claude, also found possible exploits and reported them.",
+      "why": "PaperCut warns that bots can work out flaws from a fix within 24 to 48 hours. Servers that are not updated could therefore become easier targets this week.",
       "who": "Organizations running PaperCut NG or MF. There is no fix for version 24 or earlier. PaperCut says Hive, Pocket, Mobility Print and Print Deploy are not affected.",
       "status": "warning",
       "verdict": "act",
-      "action": "Install 26.0.8, or 25.0.15 on the 25.x branch. Until then, block access from the internet. Check for signs of a break-in.",
-      "breaking": {
-        "text": "An independent analysis says Release Stations on separate PCs stop connecting after the 26.0.8 upgrade unless a shared secret and allowed address are set."
-      },
+      "action": "Install 26.0.8, or 25.0.15 on version 25. Until then, block access from the internet. Check for signs of a break-in.",
       "roles": {
         "developers": "Look for unknown admin accounts, unfamiliar files in server/lib-ext, a missing or edited server.log, and unexpected outbound connections.",
-        "architects": "Put remote access behind a VPN. An independent analysis says Linux and macOS sites need 26.0.8, because 25.0.15 lacks earlier Print Provider fixes.",
-        "leaders": "If you run version 24 or earlier, approve a move to a supported version now, because PaperCut cannot backport the fix."
+        "architects": "Put remote management behind a VPN. PaperCut says hiding the address or changing the port does not protect the server.",
+        "leaders": "If you run version 24 or earlier, approve a move to version 26 now, because PaperCut says it cannot backport the fix."
       },
       "eventDate": "2026-12-29",
       "updateOf": "papercut-ai-generated-attacks",
@@ -29,16 +69,6 @@
           "title": "PaperCut advance notice and release update",
           "url": "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/",
           "kind": "primary"
-        },
-        {
-          "title": "PaperCut security vulnerability log",
-          "url": "https://www.papercut.com/kb/Main/security-vulnerability-log/",
-          "kind": "primary"
-        },
-        {
-          "title": "Kim Dohyeon on DEV Community",
-          "url": "https://dev.to/dohyeontech/papercuts-seven-cve-patch-up-to-four-flaws-chained-to-rce-in-2608-and-25015-5pm",
-          "kind": "press"
         }
       ]
     }
@@ -108,6 +138,13 @@
       "url": "https://platform.claude.com/docs/en/release-notes/overview.md"
     },
     {
+      "id": "openai-gpt-5-5-cyber-preview-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-01",
+      "text": "OpenAI shuts down gpt-5.5-cyber-preview in its API. It recommends the most capable cyber model your organization can use.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
       "id": "openai-gpt-image-2-shutdown",
       "vendor": "OpenAI",
       "date": "2027-02-10",
@@ -126,6 +163,13 @@
       "vendor": "OpenAI",
       "date": "2027-04-01",
       "text": "OpenAI shuts down GPT-5.1, GPT-5.3-Codex and GPT-5.4 nano in its API. It recommends gpt-6.2-sol for the first two and gpt-6-luna for nano.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md"
+    },
+    {
+      "id": "openai-realtime-2-live-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-06-01",
+      "text": "OpenAI shuts down gpt-realtime-2 and gpt-live-1 in its API. Replacements are gpt-realtime-2.1 and gpt-live-1.1.",
       "url": "https://developers.openai.com/api/docs/deprecations.md"
     }
   ]
