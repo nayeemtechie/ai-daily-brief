@@ -48,7 +48,12 @@ const images = new Map(editions.map(e => {
     others.length ? `<b>Also in this edition:</b> ${others.map(esc).join(', ')}` : 'What changed, who gets it, why it matters')];
 }));
 
-const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!doctype html>
+// Every story has its own page at <date>/<id>/, so its id is part of a public address.
+const storyPath = (date, s) => `${date}/${s.id}`;
+const storyImages = new Map(editions.flatMap(e => e.stories.map(s => [storyPath(e.date, s), shareImage(`${e.date}-${s.id}`, fmt(e.date, { day: 'numeric', month: 'long', year: 'numeric' }), s.headline,
+  s.verdict ? `<b>${VERDICT[s.verdict]}:</b> ${esc(s.action)}` : `<b>${esc(s.vendor)}:</b> ${STATUS[s.status]}`)])));
+
+const page = ({ title, desc, path, root, body, here, image = siteImage, head = '' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -71,7 +76,7 @@ const page = ({ title, desc, path, root, body, here, image = siteImage }) => `<!
 <link rel="alternate" type="application/rss+xml" title="${esc(fullName)}" href="${root}feed.xml">
 <link rel="icon" href="${root}assets/icon.svg?v=${iconV}" type="image/svg+xml">
 <link rel="stylesheet" href="${root}assets/style.css?v=${cssV}">
-</head>
+${head}</head>
 <body>
 <a class="skip" href="#main">Skip to the news</a>
 <header class="top">
@@ -112,10 +117,11 @@ function month(ym, current, root) {
 // From 29 December 2026 readers are told when a story rests on nobody from the vendor.
 const noVendor = (s, date) => date >= '2026-12-29' && !s.sources.some(c => c.kind === 'vendor' || c.kind === 'primary');
 
-function story(s, i, root, date) {
+// On its own page the headline is the page title; in an edition it links to that page.
+function story(s, i, root, date, solo = false) {
   return `<article class="story${i ? '' : ' lead'}" id="${s.id}">
 <p class="meta"><b><a href="${root}company/${slug(owner(s))}/index.html">${esc(s.vendor)}</a></b><span class="status ${s.status}">${STATUS[s.status]}</span>${s.breaking ? '<span class="status breaking">Breaking change</span>' : ''}<time datetime="${s.eventDate}">${short(s.eventDate)}</time></p>
-<h2>${esc(s.headline)}</h2>
+${solo ? `<h1>${esc(s.headline)}</h1>` : `<h2><a href="${root}${storyPath(date, s)}/index.html">${esc(s.headline)}</a></h2>`}
 <p class="brief">${esc(s.brief)}</p>
 ${s.verdict ? `<p class="verdict ${s.verdict}"><b><a href="${root}verdict/${s.verdict}/index.html">${VERDICT[s.verdict]}</a></b><span>${esc(s.action)}</span></p>` : ''}
 <dl class="facts2"><div><dt>Why it matters</dt><dd>${esc(s.why)}</dd></div><div><dt>${s.status === 'warning' ? 'Who is affected' : 'Who gets it'}</dt><dd>${esc(s.who)}</dd></div></dl>
@@ -157,6 +163,38 @@ ${e.watch?.length ? `<section class="watch"><h2>Dates to watch</h2><ul>${e.watch
 </div>`;
 }
 
+const clip = (t, n) => t.length <= n ? t : t.slice(0, n).replace(/\s+\S*$/, '').replace(/[.,;:]$/, '') + '…';
+const told = editions.flatMap(e => e.stories.map(s => ({ s, date: e.date })));
+
+function storyPage(e, s) {
+  const root = '../../', path = storyPath(e.date, s) + '/', image = storyImages.get(storyPath(e.date, s));
+  const link = x => `<a href="${root}${storyPath(x.date, x.s)}/index.html">${esc(x.s.headline)}</a> (${short(x.date)})`;
+  const before = s.updateOf && told.filter(x => x.s.id === s.updateOf && x.date < e.date).at(-1);
+  const after = told.filter(x => x.s.updateOf === s.id && x.date > e.date).at(-1);
+  const others = e.stories.filter(x => x !== s), last = e.updated?.map(u => u.date).sort().at(-1);
+  const dates = (newest.watch ?? []).filter(w => owner(w) === owner(s) && w.date >= today);
+  const publisher = { '@type': 'Organization', name: fullName, url: base + '/' };
+  const data = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: s.headline, description: s.brief, datePublished: e.date, dateModified: last ?? e.date,
+    mainEntityOfPage: `${base}/${path}`, image: `${base}/share/${image.file}`, author: { ...publisher, url: base + '/about/' }, publisher, citation: s.sources.map(c => c.url) };
+  return page({
+    title: `${s.headline} | ${fullName}`, desc: clip(s.brief, 200), path, root, image,
+    head: `<meta property="article:published_time" content="${e.date}">\n<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`,
+    body: `<div class="wrap layout">
+<main id="main">
+<p class="crumb"><a href="../index.html">Edition of ${fmt(e.date, { day: 'numeric', month: 'long', year: 'numeric' })}</a>${last ? ` <span>Updated ${short(last)}</span>` : ''}</p>
+${after ? `<p class="chain"><b>There is newer news:</b> ${link(after)}</p>` : ''}
+${story(s, 0, root, e.date, true)}
+${before ? `<p class="chain"><b>Earlier:</b> ${link(before)}</p>` : ''}
+</main>
+<aside class="rail">
+${others.length ? `<section class="also"><h2>Also in this edition</h2><ul>${others.map(x => `<li><b>${esc(x.vendor)}</b> <a href="${root}${storyPath(e.date, x)}/index.html">${esc(x.short ?? x.headline)}</a></li>`).join('')}</ul></section>` : ''}
+${dates.length ? `<section class="watch"><h2>${esc(owner(s))} dates to watch</h2><ul>${dates.slice(0, 5).map(w => `<li><time datetime="${w.date}">${fmt(w.date, { day: 'numeric', month: 'long', year: 'numeric' })}</time><p>${esc(w.text)} <a href="${esc(w.url)}" target="_blank" rel="noopener">Source</a></p></li>`).join('')}</ul></section>` : ''}
+<section><h2>More news</h2><ul class="also"><li><a href="${root}company/${slug(owner(s))}/index.html">All ${esc(owner(s))} stories</a></li><li><a href="${root}index.html">Latest edition</a></li><li><a href="${root}deadlines/index.html">All deadlines</a></li></ul></section>
+</aside>
+</div>`,
+  });
+}
+
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist/assets', { recursive: true });
 mkdirSync('dist/archive');
@@ -169,6 +207,10 @@ writeFileSync('dist/.nojekyll', '');
 for (const e of editions) {
   mkdirSync('dist/' + e.date);
   writeFileSync(`dist/${e.date}/index.html`, page({ title: `${long(e.date)} | ${fullName}`, desc: e.summary, path: e.date + '/', root: '../', body: edition(e, '../'), image: images.get(e.date) }));
+  for (const s of e.stories) {
+    mkdirSync('dist/' + storyPath(e.date, s));
+    writeFileSync(`dist/${storyPath(e.date, s)}/index.html`, storyPage(e, s));
+  }
 }
 writeFileSync('dist/index.html', page({ title: `${fullName}: ${long(newest.date)}`, desc: newest.summary, path: '', root: '', here: 'latest', body: edition(newest, ''), image: images.get(newest.date) }));
 
@@ -186,7 +228,7 @@ writeFileSync('dist/archive/index.html', page({
   title: `All dates | ${fullName}`, desc: cfg.tagline, path: 'archive/', root: '../',
   here: 'archive',
   body: `<div class="band"><div class="wrap intro"><div><h1>All dates</h1><p class="summary">${esc(cfg.tagline)}</p></div></div></div>
-<main id="main" class="wrap archive">${browse('../')}<ol>${list.map(e => `<li><h2><a href="../${e.date}/index.html">${long(e.date)}</a></h2><ul>${e.stories.map(s => `<li><a href="../${e.date}/index.html#${s.id}"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('') || '<li>Nothing major</li>'}</ul></li>`).join('')}</ol></main>`,
+<main id="main" class="wrap archive">${browse('../')}<ol>${list.map(e => `<li><h2><a href="../${e.date}/index.html">${long(e.date)}</a></h2><ul>${e.stories.map(s => `<li><a href="../${storyPath(e.date, s)}/index.html"><b>${esc(s.vendor)}</b><span>${esc(s.short ?? s.headline)}</span></a></li>`).join('') || '<li>Nothing major</li>'}</ul></li>`).join('')}</ol></main>`,
 }));
 // Every "Dates to watch" item from every edition. The newest wording and date win.
 const dates = new Map();
@@ -236,7 +278,7 @@ function topic(path, name, desc, stories, dates = []) {
   writeFileSync(`dist/${path}/index.html`, page({
     title: `${name} | ${fullName}`, desc, path: path + '/', root: '../../',
     body: `<div class="band"><div class="wrap intro"><div><h1>${esc(name)}</h1><p class="summary">${esc(desc)}</p><p class="facts">${count(stories.length)}</p></div></div></div>
-<main id="main" class="wrap deadlines topic">${dates.length ? `<h2>Coming up</h2><ol>${dates.map(w => deadline(w, '../../')).join('')}</ol>` : ''}<h2>Stories</h2><ol>${stories.map(s => `<li><time datetime="${s.date}">${fmt(s.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div><b>${esc(s.vendor)}${s.verdict ? `: ${VERDICT[s.verdict]}` : ''}</b> <a href="../../${s.date}/index.html#${s.id}">${esc(s.headline)}</a></div></li>`).join('')}</ol>${browse('../../', path)}</main>`,
+<main id="main" class="wrap deadlines topic">${dates.length ? `<h2>Coming up</h2><ol>${dates.map(w => deadline(w, '../../')).join('')}</ol>` : ''}<h2>Stories</h2><ol>${stories.map(s => `<li><time datetime="${s.date}">${fmt(s.date, { day: 'numeric', month: 'short', year: 'numeric' })}</time><div><b>${esc(s.vendor)}${s.verdict ? `: ${VERDICT[s.verdict]}` : ''}</b> <a href="../../${storyPath(s.date, s)}/index.html">${esc(s.headline)}</a></div></li>`).join('')}</ol>${browse('../../', path)}</main>`,
   }));
 }
 for (const c of companies) topic('company/' + slug(c), `${c}: AI news and deadlines`, `Every ${c} story covered in ${cfg.name}, newest first, with a verdict on what to do.`, all.filter(s => owner(s) === c), coming.filter(w => owner(w) === c));
@@ -279,6 +321,9 @@ ${list.slice(0, 30).map(item).join('\n')}
 </channel></rss>
 `);
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', 'about/', ...verdicts.map(v => `verdict/${v}/`), ...companies.map(c => `company/${slug(c)}/`), ...list.map(e => e.date + '/')].map(p => `<url><loc>${base}/${p}</loc></url>`).join('')}</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'archive/', 'deadlines/', 'about/', ...verdicts.map(v => `verdict/${v}/`), ...companies.map(c => `company/${slug(c)}/`), ...list.flatMap(e => {
+  const mod = e.updated?.map(u => u.date).sort().at(-1) ?? e.date;
+  return [[e.date + '/', mod], ...e.stories.map(s => [storyPath(e.date, s) + '/', mod])];
+})].map(x => [].concat(x)).map(([p, mod]) => `<url><loc>${base}/${p}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}</url>`).join('')}</urlset>
 `);
-console.log(`built ${editions.length} edition(s) into dist/`);
+console.log(`built ${editions.length} edition(s) and ${told.length} story page(s) into dist/`);

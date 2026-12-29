@@ -39,6 +39,10 @@ The Deadlines page is built from the `watch` items in every edition. The site al
 
 The same dates are published as a calendar feed at `/deadlines.ics`. Calendar apps refresh it on their own schedule. Each event is tied to its `watch` id, so a moved date updates the event.
 
+## Story pages
+
+Every story also has its own page at `/<date>/<id>/`, with its own share image and `NewsArticle` data for search engines. A story that sets `updateOf` links to the earlier one, and the earlier one links forward. The `id` is part of a public address, so do not change it after publishing.
+
 ## Company and verdict pages
 
 Each company and verdict has a page listing its stories, linked from the stories and from All dates. Company pages also show upcoming deadlines. They are built from the editions, so there is nothing to maintain.
