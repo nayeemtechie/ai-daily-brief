@@ -48,6 +48,7 @@ Score each candidate 0 to 3 on four points: how many people it affects, whether 
 
 ## 4. Write
 Create `editions/<today>.json` with the fields in `prompts/example/2026-12-24.json`. Copy its format, never its content. Do not use `catchUp`.
+- `id`: short lowercase words joined by hyphens that describe the story. It becomes the address of the story's own page, `/<today>/<id>/`.
 - Use your own words. No copied sentences and no quotes over 10 words.
 - `brief`: what happened, 60 words at most. `why`: the consequence for a reader, 45 at most. `who`: plans, regions and platforms, or say it was not stated.
 - `status`: available, rolling-out, preview, expected (announced or predicted but not out), or warning.
