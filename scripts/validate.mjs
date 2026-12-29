@@ -35,6 +35,12 @@ for (const file of files) {
   if (!Array.isArray(e.stories) || e.stories.length > 8) { err('"stories" must be a list of 0 to 8'); continue; }
   if (!e.stories.length && !e.quiet) err('an edition with no stories must set "quiet": true');
 
+  if (e.coverage) {
+    const { read, total, missed } = e.coverage;
+    if (!Number.isInteger(read) || !Number.isInteger(total) || total < 1 || read < 0 || read > total) err('"coverage" needs whole numbers, with "read" no higher than "total"');
+    else if (!Array.isArray(missed) || missed.length !== total - read || missed.some(m => typeof m !== 'string' || !m.trim())) err('"coverage.missed" must name each main page that was not read');
+  } else if (e.date > '2026-12-29') warnings.push(`${file}: no "coverage", so readers cannot see which main pages were read`);
+
   const v2 = e.date >= V2, companies = new Map();
   const ids = new Set();
   for (const s of e.stories) {
