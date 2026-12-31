@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-31",
+  "summary": "Mistral is warning some Vibe users after a break-in, and Alibaba has a new image editing model. We could not read current copies of the OpenAI release notes, the Gemini API changelog or xAI news, so their news may be missing.",
+  "coverage": {
+    "read": 6,
+    "total": 9,
+    "missed": [
+      "OpenAI release notes",
+      "Gemini API changelog",
+      "xAI news"
+    ]
+  },
+  "stories": [
+    {
+      "id": "mistral-vibe-sandbox-breach",
+      "vendor": "Mistral Vibe",
+      "company": "Mistral",
+      "short": "An intruder reached some Vibe workspaces created in November",
+      "headline": "Mistral tells some Vibe users to replace their credentials after a break-in",
+      "brief": "An intruder got into a limited number of the cloud workspaces, called sandboxes, that Vibe Code and Vibe Work created on 3 and 4 November. Mistral began emailing affected customers on 24 December. It says it contained the access within hours, but cannot confirm what was copied.",
+      "why": "Depending on use, a sandbox could hold GitHub source code, uploaded files and session history. Any password or key stored there should be treated as exposed, and the warning came about seven weeks after the break-in.",
+      "who": "Users of Vibe Code or Vibe Work sandboxes created on 3 or 4 November. Mistral has not said how many. It says information shared after 4 November is not affected.",
+      "status": "warning",
+      "verdict": "watch",
+      "action": "If Mistral emailed you, or you used Vibe on those dates, replace any stored credentials now and check those accounts. Others need do nothing.",
+      "roles": {
+        "developers": "Include GitHub tokens, API keys and any secrets in files you uploaded or pasted into a session.",
+        "architects": "Give hosted coding agents short-lived credentials with narrow access, so a break-in at the supplier exposes less.",
+        "leaders": "Ask whether any team used Vibe on those dates, and who receives Mistral's security emails."
+      },
+      "eventDate": "2026-12-24",
+      "sources": [
+        {
+          "title": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/mistral-ai-urges-vibe-sandbox-users-to-rotate-creds-after-breach/",
+          "kind": "press"
+        },
+        {
+          "title": "Primary",
+          "url": "https://theprimary.com/ai-tech/2026-12-30/mistral-vibe-sandbox-breach-credentials",
+          "kind": "press"
+        }
+      ]
+    },
+    {
+      "id": "qwen-image-3-5",
+      "vendor": "Qwen",
+      "company": "Alibaba",
+      "short": "A hosted image model built for long chains of edits",
+      "headline": "Alibaba releases Qwen-Image-3.5, an image model made for repeated edits",
+      "brief": "Qwen-Image-3.5 creates and edits images, accepts up to 10 reference images per request and can output transparent backgrounds. MarkTechPost lists prices of $0.008 per input image and $0.012 per 1K output image. Alibaba claims it can handle more than 100 rounds of editing, but has not published a measure of quality loss.",
+      "why": "Repeated edits cost more than the output price suggests, because each result you send back is billed as an input. MarkTechPost puts 100 chained 1K edits at about $2.",
+      "who": "Users of QwenCloud and Alibaba Cloud Model Studio. It is hosted only, with no open weights. The full list of regions was not stated in the coverage we read.",
+      "status": "available",
+      "verdict": "test",
+      "action": "If you already use Qwen image models, try a real editing chain and compare quality and total cost before switching.",
+      "roles": {
+        "developers": "Consistent editing is off by default and cannot be combined with forced transparency. Save each result, because its link expires after 24 hours.",
+        "architects": "There is no version to run yourself, so check that Alibaba's cloud regions suit your data rules before sending customer images."
+      },
+      "eventDate": "2026-12-30",
+      "sources": [
+        {
+          "title": "MarkTechPost",
+          "url": "https://www.marktechpost.com/2026/12/30/alibaba-qwen-image-3-5-image-editing-model/",
+          "kind": "press"
+        }
+      ]
+    }
+  ],
+  "watch": [
+    {
+      "id": "claude-holiday-usage-end",
+      "vendor": "Claude",
+      "date": "2027-01-03",
+      "text": "Claude usage returns to normal rates at 4pm Pacific, which is 5:30am on 4 January in India.",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
+    },
+    {
+      "id": "claude-code-advisor-off",
+      "vendor": "Claude",
+      "date": "2027-01-05",
+      "text": "Anthropic turns off the experimental advisor in Claude Code when it is used through its own API and apps. An environment variable can turn it back on for now.",
+      "url": "https://claude.com/changelog",
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "openai-tts-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-06",
+      "text": "OpenAI shuts down the tts-1, tts-1-hd and gpt-4o-mini-tts speech models in its API. It recommends gpt-realtime-2.1-mini.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-eu-fast-tier-end",
+      "vendor": "OpenAI",
+      "date": "2027-01-11",
+      "text": "OpenAI ends fast and priority processing for GPT-5.2, GPT-5.4 and GPT-5.4 mini with EU data residency. Use standard processing or the GPT-6.2 family.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "gemini-codemender-cache-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "Google starts charging for cache writes in CodeMender sessions that use Gemini Helium, Gemini 4 Neon or Gemini 4 Hydrogen.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "gemini-4-cache-write-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "On Google Cloud, cache writes for Gemini 4 Hydrogen and later models start costing 1.25 times the standard input price by default.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes"
+    },
+    {
+      "id": "openai-gpt-4o-4-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-14",
+      "text": "OpenAI shuts down GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API, along with fine-tuned versions. It recommends gpt-6-luna.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "chatgpt-intel-mac-support",
+      "vendor": "ChatGPT",
+      "date": "2027-01-15",
+      "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.",
+      "url": "https://openai.com/products/release-notes/"
+    },
+    {
+      "id": "gemini-api-base-environment-removal",
+      "vendor": "Gemini",
+      "date": "2027-01-15",
+      "text": "Google removes the base_environment setting for creating managed agents in the Gemini API, according to HOL's summary of Google's changelog. Replacements are environment or agent templates.",
+      "url": "https://hol.org/blog/gemini-agent-base-environment-removal-january-15-2027"
+    },
+    {
+      "id": "openai-realtime-audio-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-20",
+      "text": "OpenAI shuts down its older gpt-realtime, gpt-audio and GPT-4o audio models in the API. Replacements are gpt-realtime-2.1, its mini version and gpt-audio-1.5.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "claude-opus-4-5-retirement",
+      "vendor": "Claude",
+      "date": "2027-01-22",
+      "text": "Anthropic retires Claude Opus 4.5 on the Claude API. It recommends moving to Claude Opus 5.5.",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview.md",
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "openai-gpt-5-5-cyber-preview-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-01",
+      "text": "OpenAI shuts down gpt-5.5-cyber-preview in its API. It recommends the most capable cyber model your organization can use.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-gpt-image-2-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-10",
+      "text": "OpenAI shuts down gpt-image-2 in its API. It recommends one of the two gpt-image-2.6 models.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-transcription-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-26",
+      "text": "OpenAI shuts down whisper-1 and the GPT-4o transcription models in its API, plus the audio translations endpoint.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-gpt-5-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-04-01",
+      "text": "OpenAI shuts down GPT-5.1, GPT-5.3-Codex and GPT-5.4 nano in its API. It recommends gpt-6.2-sol for the first two and gpt-6-luna for nano.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-realtime-2-live-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-06-01",
+      "text": "OpenAI shuts down gpt-realtime-2 and gpt-live-1 in its API. Replacements are gpt-realtime-2.1 and gpt-live-1.1.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    }
+  ]
+}
