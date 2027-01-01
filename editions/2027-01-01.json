@@ -1,0 +1,177 @@
+{
+  "date": "2027-01-01",
+  "summary": "Grok 5 has arrived as a limited beta, and it is the only story that made the cut today. We could not read current copies of the OpenAI API deprecations page or the Gemini API changelog, so changes there may be missing.",
+  "coverage": {
+    "read": 7,
+    "total": 9,
+    "missed": [
+      "OpenAI API deprecations",
+      "Gemini API changelog"
+    ]
+  },
+  "stories": [
+    {
+      "id": "grok-5-beta",
+      "vendor": "Grok",
+      "company": "SpaceX Super Intelligence",
+      "short": "The new flagship is in limited beta at half price",
+      "headline": "Grok 5 launches in beta, but most teams have to apply for access",
+      "brief": "SpaceX Super Intelligence, the former xAI, announced Grok 5 on 31 December for coding, engineering and knowledge work. API list prices are $2 in and $6 out per million tokens, halved during the beta. Prompts of 256,000 tokens or more cost double. No date was given for general release.",
+      "why": "The company claims a much lower cost per task than Claude Opus 5.6 on one coding test, but its own tables show Opus ahead on several others. Budget on the list price, because the discount ends with the beta.",
+      "who": "API access is limited to selected enterprise teams. Others can apply for the beta, and the company also points to its Grok Build coding tool. Regions were not stated.",
+      "status": "preview",
+      "verdict": "watch",
+      "action": "Apply if you already use Grok and want early results. Otherwise wait for general release and independent tests.",
+      "roles": {
+        "developers": "The model name is grok-5-beta. Requests asking for more than one answer at a time (n above 1) return an error.",
+        "architects": "The developer docs give a 576,000-token limit, while the launch post mentions 1 million at a higher price after the beta. Plan around the docs.",
+        "leaders": "There is no release date or end date for the discount, so do not commit a budget or deadline to it yet."
+      },
+      "eventDate": "2026-12-31",
+      "sources": [
+        {
+          "title": "Introducing Grok 5",
+          "url": "https://spacexsi.com/news/grok-5",
+          "kind": "vendor"
+        },
+        {
+          "title": "Grok 5 Beta model page",
+          "url": "https://docs.grok.com/developers/models/grok-5-beta",
+          "kind": "vendor"
+        },
+        {
+          "title": "Grok 5 Beta developer guide",
+          "url": "https://docs.grok.com/developers/grok-5-beta",
+          "kind": "vendor"
+        }
+      ]
+    }
+  ],
+  "watch": [
+    {
+      "id": "claude-holiday-usage-end",
+      "vendor": "Claude",
+      "date": "2027-01-03",
+      "text": "Claude usage returns to normal rates at 4pm Pacific, which is 5:30am on 4 January in India.",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
+    },
+    {
+      "id": "claude-code-advisor-off",
+      "vendor": "Claude",
+      "date": "2027-01-05",
+      "text": "Anthropic turns off the experimental advisor in Claude Code when it is used through its own API and apps. An environment variable can turn it back on for now.",
+      "url": "https://claude.com/changelog",
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "openai-tts-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-06",
+      "text": "OpenAI shuts down the tts-1, tts-1-hd and gpt-4o-mini-tts speech models in its API. It recommends gpt-realtime-2.1-mini.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-eu-fast-tier-end",
+      "vendor": "OpenAI",
+      "date": "2027-01-11",
+      "text": "OpenAI ends fast and priority processing for GPT-5.2, GPT-5.4 and GPT-5.4 mini with EU data residency. Use standard processing or the GPT-6.2 family.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "gemini-codemender-cache-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "Google starts charging for cache writes in CodeMender sessions that use Gemini Helium, Gemini 4 Neon or Gemini 4 Hydrogen.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes",
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "gemini-4-cache-write-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "On Google Cloud, cache writes for Gemini 4 Hydrogen and later models start costing 1.25 times the standard input price by default.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes",
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "openai-gpt-4o-4-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-14",
+      "text": "OpenAI shuts down GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API, along with fine-tuned versions. It recommends gpt-6-luna.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "chatgpt-intel-mac-support",
+      "vendor": "ChatGPT",
+      "date": "2027-01-15",
+      "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.",
+      "url": "https://openai.com/products/release-notes/"
+    },
+    {
+      "id": "gemini-api-base-environment-removal",
+      "vendor": "Gemini",
+      "date": "2027-01-15",
+      "text": "Google removes the base_environment setting for creating managed agents in the Gemini API, according to HOL's summary of Google's changelog. Replacements are environment or agent templates.",
+      "url": "https://hol.org/blog/gemini-agent-base-environment-removal-january-15-2027"
+    },
+    {
+      "id": "openai-realtime-audio-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-20",
+      "text": "OpenAI shuts down its older gpt-realtime, gpt-audio and GPT-4o audio models in the API. Replacements are gpt-realtime-2.1, its mini version and gpt-audio-1.5.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "claude-opus-4-5-retirement",
+      "vendor": "Claude",
+      "date": "2027-01-22",
+      "text": "Anthropic retires Claude Opus 4.5 on the Claude API. It recommends moving to Claude Opus 5.5.",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "checked": "2027-01-01"
+    },
+    {
+      "id": "openai-gpt-5-5-cyber-preview-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-01",
+      "text": "OpenAI shuts down gpt-5.5-cyber-preview in its API. It recommends the most capable cyber model your organization can use.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-gpt-image-2-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-10",
+      "text": "OpenAI shuts down gpt-image-2 in its API. It recommends one of the two gpt-image-2.6 models.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-transcription-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-26",
+      "text": "OpenAI shuts down whisper-1 and the GPT-4o transcription models in its API, plus the audio translations endpoint.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-gpt-5-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-04-01",
+      "text": "OpenAI shuts down GPT-5.1, GPT-5.3-Codex and GPT-5.4 nano in its API. It recommends gpt-6.2-sol for the first two and gpt-6-luna for nano.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "openai-realtime-2-live-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-06-01",
+      "text": "OpenAI shuts down gpt-realtime-2 and gpt-live-1 in its API. Replacements are gpt-realtime-2.1 and gpt-live-1.1.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2026-12-30"
+    }
+  ]
+}
