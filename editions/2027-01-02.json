@@ -1,0 +1,246 @@
+{
+  "date": "2027-01-02",
+  "summary": "Gemini's Flash models now cost twice as much, and both ChatGPT and Claude apps sent data they should not have. We could not read current copies of the OpenAI release notes or the Gemini API changelog, so changes there may be missing.",
+  "coverage": {
+    "read": 7,
+    "total": 9,
+    "missed": [
+      "OpenAI release notes",
+      "Gemini API changelog"
+    ]
+  },
+  "stories": [
+    {
+      "id": "gemini-flash-prices-double",
+      "vendor": "Gemini",
+      "company": "Google",
+      "short": "Introductory prices ended on 1 January",
+      "headline": "Gemini 3.8 Flash now costs twice as much as introductory prices end",
+      "brief": "Google's introductory prices for Gemini 3.8 Flash ended on 31 December. Standard rates are now $1.50 in and $7.50 out per million tokens, up from $0.75 and $3.75. Cached input doubled too. Google Cloud lists the same change for Gemini 3.6 Flash and 3.7 Flash. Google had announced the end date in advance.",
+      "why": "The same work costs twice as much with no change to your code. Flash models often handle high-volume jobs, where a doubled rate shows up quickly. Cost comparisons made last year at the old rate are out of date.",
+      "who": "Developers paying for these models through the Gemini API or Google Cloud. Regional (non-global) Google Cloud endpoints cost slightly more: $1.65 in and $8.25 out.",
+      "status": "available",
+      "verdict": "test",
+      "action": "Recalculate your monthly cost at the new rates, then test batch processing or another model on your largest jobs.",
+      "roles": {
+        "developers": "Batch and Flex requests also doubled, but still cost half the standard rate: $0.75 in and $3.75 out. Use them for work that can wait.",
+        "architects": "Reasoning tokens are billed as output, so long reasoning now costs twice as much. Recheck any design that chose Flash on price.",
+        "leaders": "Update January budgets and spending alerts now, before the first full bill at the new rates arrives."
+      },
+      "eventDate": "2027-01-01",
+      "sources": [
+        {
+          "title": "Google Cloud pricing page",
+          "url": "https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing",
+          "kind": "vendor"
+        },
+        {
+          "title": "What's new in Gemini 3.8 Flash",
+          "url": "https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8",
+          "kind": "vendor"
+        },
+        {
+          "title": "TS2",
+          "url": "https://ts2.tech/en/google-doubles-gemini-3-8-flash-api-prices-as-introductory-rates-end/",
+          "kind": "press"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-mac-code-upload",
+      "vendor": "ChatGPT",
+      "company": "OpenAI",
+      "short": "The Mac app uploaded local code despite privacy settings",
+      "headline": "ChatGPT's Mac app sent local code to OpenAI even with privacy settings off",
+      "brief": "Security firm Mooth found the app uploading uncommitted code changes after each chat turn, even with training and analytics turned off. OpenAI's Codex lead blamed a bug dating from June. He said uploads are now disabled, the code was never used for training, and the stored data is being deleted.",
+      "why": "Passwords or keys in uncommitted project files could have been sent, because nothing removed them first. OpenAI says it cannot tell users which files it received, so you have to judge your own exposure.",
+      "who": "Mooth lists Free, Plus and Pro accounts, and Team workspaces without zero data retention. It says the separate Codex command-line tool and API-key sign-in were not affected.",
+      "status": "warning",
+      "verdict": "watch",
+      "action": "If you used the Mac app on code projects since June, replace any live keys that sat in uncommitted files.",
+      "roles": {
+        "developers": "Add .env and key files to .gitignore. Mooth found that Git's ignore list was effectively the only filter on what was uploaded.",
+        "architects": "An analytics switch is not a data boundary. Keep secrets out of project folders that AI coding apps can read.",
+        "leaders": "Ask which teams used the Mac app on client or confidential code, including through personal accounts."
+      },
+      "eventDate": "2026-12-31",
+      "sources": [
+        {
+          "title": "Digital Trends",
+          "url": "https://www.digitaltrends.com/computing/chatgpt-mac-app-made-your-privacy-switches-look-pretty-useless-for-protecting-local-code/",
+          "kind": "press"
+        },
+        {
+          "title": "iTechify",
+          "url": "https://itechify.com/2027/01/01/chatgpt-mac-app-uploading-code-what-to-check/",
+          "kind": "press"
+        }
+      ]
+    },
+    {
+      "id": "claude-chat-titles-shared",
+      "vendor": "Claude",
+      "company": "Anthropic",
+      "short": "Chat titles went to a fraud prevention firm for over two years",
+      "headline": "Anthropic shared Claude chat titles with an outside firm for more than two years",
+      "brief": "Anthropic says it unintentionally sent the titles of chats, projects and artifacts to Sift, its fraud prevention supplier, from June 2024 to December 2026. Some phone location data may also have been collected. It says full conversations were not shared, Sift is deleting the data, and a fix is under way.",
+      "why": "Titles can reveal client names or plans, and some quote prompts word for word. Unlike last week's device check, this covered every plan on the web and desktop apps, so business accounts were included.",
+      "who": "Web and desktop apps on all plans. Titles from the API, Amazon Bedrock, Vertex AI, Microsoft Foundry, Claude for Government and Claude Code in the terminal were not shared, Anthropic says.",
+      "status": "warning",
+      "verdict": "watch",
+      "action": "Refresh open Claude tabs, restart the desktop app, and update the phone app to version 1.260709 or later.",
+      "roles": {
+        "developers": "Claude Console page addresses sent to Sift may have included search text or the start of a prompt from a shared Playground link.",
+        "leaders": "If staff use Claude for confidential work, ask your privacy or legal team whether chat titles sent to a supplier need to be reported."
+      },
+      "eventDate": "2026-12-31",
+      "sources": [
+        {
+          "title": "Claude Help Center",
+          "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+          "kind": "vendor"
+        },
+        {
+          "title": "The Hacker News",
+          "url": "https://thehackernews.com/2027/01/anthropic-admits-sharing-claude-chat.html",
+          "kind": "press"
+        }
+      ]
+    }
+  ],
+  "watch": [
+    {
+      "id": "claude-holiday-usage-end",
+      "vendor": "Claude",
+      "date": "2027-01-03",
+      "text": "Claude usage returns to normal rates at 4pm Pacific, which is 5:30am on 4 January in India.",
+      "url": "https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion"
+    },
+    {
+      "id": "claude-code-advisor-off",
+      "vendor": "Claude",
+      "date": "2027-01-05",
+      "text": "Anthropic turns off the experimental advisor in Claude Code when it is used through its own API and apps. An environment variable can turn it back on for now.",
+      "url": "https://claude.com/changelog",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-tts-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-06",
+      "text": "OpenAI shuts down the tts-1, tts-1-hd and gpt-4o-mini-tts speech models in its API. It recommends gpt-realtime-2.1-mini.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-eu-fast-tier-end",
+      "vendor": "OpenAI",
+      "date": "2027-01-11",
+      "text": "OpenAI ends fast and priority processing for GPT-5.2, GPT-5.4 and GPT-5.4 mini with EU data residency. Use standard processing or the GPT-6.2 family.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "gemini-codemender-cache-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "Google starts charging for cache writes in CodeMender sessions that use Gemini Helium, Gemini 4 Neon or Gemini 4 Hydrogen.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "gemini-4-cache-write-billing",
+      "vendor": "Gemini",
+      "date": "2027-01-12",
+      "text": "On Google Cloud, cache writes for Gemini 4 Hydrogen and later models start costing 1.25 times the standard input price by default.",
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-gpt-4o-4-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-14",
+      "text": "OpenAI shuts down GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini in its API, along with fine-tuned versions. It recommends gpt-6-luna.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "chatgpt-intel-mac-support",
+      "vendor": "ChatGPT",
+      "date": "2027-01-15",
+      "text": "OpenAI stops supporting the ChatGPT desktop app and Codex tools on Intel Macs. Installed copies will not be switched off.",
+      "url": "https://openai.com/products/release-notes/"
+    },
+    {
+      "id": "gemini-api-base-environment-removal",
+      "vendor": "Gemini",
+      "date": "2027-01-15",
+      "text": "Google removes the base_environment setting for creating managed agents in the Gemini API, according to HOL's summary of Google's changelog. Replacements are environment or agent templates.",
+      "url": "https://hol.org/blog/gemini-agent-base-environment-removal-january-15-2027"
+    },
+    {
+      "id": "openai-realtime-audio-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-20",
+      "text": "OpenAI shuts down its older gpt-realtime, gpt-audio and GPT-4o audio models in the API. Replacements are gpt-realtime-2.1, its mini version and gpt-audio-1.5.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-mini-transcribe-march-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-01-20",
+      "text": "OpenAI shuts down the March 2025 version of its mini transcription model, gpt-4o-mini-transcribe-2025-03-20. The December 2025 version replaces it, but that one ends on 26 February.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "claude-opus-4-5-retirement",
+      "vendor": "Claude",
+      "date": "2027-01-22",
+      "text": "Anthropic retires Claude Opus 4.5 on the Claude API. It recommends moving to Claude Opus 5.5.",
+      "url": "https://platform.claude.com/docs/en/release-notes/overview",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-gpt-5-5-cyber-preview-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-01",
+      "text": "OpenAI shuts down gpt-5.5-cyber-preview in its API. It recommends the most capable cyber model your organization can use.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-gpt-image-2-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-10",
+      "text": "OpenAI shuts down gpt-image-2 in its API. It recommends one of the two gpt-image-2.6 models.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-transcription-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-02-26",
+      "text": "OpenAI shuts down whisper-1 and the GPT-4o transcription models in its API, plus the audio translations endpoint.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-gpt-5-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-04-01",
+      "text": "OpenAI shuts down GPT-5.1, GPT-5.3-Codex and GPT-5.4 nano in its API. It recommends gpt-6.2-sol for the first two and gpt-6-luna for nano.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    },
+    {
+      "id": "openai-realtime-2-live-1-shutdown",
+      "vendor": "OpenAI",
+      "date": "2027-06-01",
+      "text": "OpenAI shuts down gpt-realtime-2 and gpt-live-1 in its API. Replacements are gpt-realtime-2.1 and gpt-live-1.1.",
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "checked": "2027-01-02"
+    }
+  ]
+}
